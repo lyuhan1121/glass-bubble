@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {Reproduction} from './reproduction.js';
+import {LifeCycle} from './life-cycle.js';
+const world=new T.Group(),root=new T.Group();world.add(root);root.position.set(4,5,0);const key={};
+const r=new Reproduction(world);r.spring(1,[{key,root,life:new LifeCycle(20)}],{random:()=>.1});const s=r.scenarios[0];
+assert.equal(s.count,1);assert.equal(r.isLayingParent(key),true);r.advance(3);assert.equal(s.eggs.filter(e=>e.emitted).length,0);
+root.position.y=-1;r.advance(1.95);assert.equal(s.eggs.filter(e=>e.emitted).length,0);r.update(.05);assert.equal(s.eggs.filter(e=>e.emitted).length,1);const first=s.eggs[0].mesh.getWorldPosition(new T.Vector3());assert.ok(first.distanceTo(root.localToWorld(new T.Vector3(0,-.18,-.08)))<.04);
+r.advance(1);assert.ok(s.eggs.filter(e=>e.emitted).length>1&&s.eggs.filter(e=>e.emitted).length<24);r.advance(7);assert.equal(s.eggs.filter(e=>e.emitted).length,24);assert.equal(r.isLayingParent(key),false);r.advance(80);assert.ok(s.clusters.every(c=>c.mergeTime!==null));assert.equal(s.formed,0);r.setSeason('summer');r.advance(8);assert.equal(s.formed,1);r.clear();
+const a=new Reproduction(new T.Group());let i=0;const values=[.1,.1,.1,.01,.5,.95];a.spring(1,[0,1,2].map(key=>({key,life:new LifeCycle(20)})),{random:()=>values[i++]??.5});assert.deepEqual(a.scenarios.map(s=>s.count),[1,2,3]);assert.ok(a.decisions.every(d=>d.roll<.3));a.spring(2,[0,1].map(key=>({key,life:new LifeCycle(20)})),{random:()=>.8});assert.equal(a.annual.parents,0);assert.equal(a.decisions.length,2);assert.ok(a.decisions.every(d=>d.roll>=.3));a.clear();console.log('PASS: no eggs before diving, body emission in sequence, flow gathering, summer hatching, independent 1/2/3 births and zero-birth decisions.');

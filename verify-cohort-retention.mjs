@@ -1,0 +1,4 @@
+import * as T from 'three';
+import assert from 'node:assert/strict';
+import {Reproduction} from './reproduction.js';
+const population=new Reproduction(new T.Group());population.start('1');population.advance(45);population.setSeason('summer');population.advance(10);const old=population.scenarios[0].clusters[0],age=old.life.age;assert.ok(old.baby.visible);population.setSeason('spring');population.start('2',{preserve:true});assert.equal(population.archived.length,1);assert.equal(population.scenarios.length,1);assert.equal(population.scenarios[0].count,2);population.advance(4);assert.ok(old.life.age>age);assert.ok(old.baby.visible);assert.equal(population.scenarios[0].formed,0);population.clear();assert.equal(population.archived.length,0);assert.equal(population.group.children.length,0);console.log('Previous cohorts survive new spring, keep aging, and reset safely');

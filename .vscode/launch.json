@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Ecology: Rust WASM source stepping (seed 72)",
+      "type": "pwa-node",
+      "request": "launch",
+      "program": "${workspaceFolder}/debug/replay.mjs",
+      "cwd": "${workspaceFolder}",
+      "enableDWARF": true,
+      "stopOnEntry": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"],
+      "preLaunchTask": "ecology: build debug WASM",
+      "env": { "ECOLOGY_SEED": "72", "ECOLOGY_POPULATION": "30" }
+    },
+    {
+      "name": "Ecology: browser + Worker source stepping",
+      "type": "pwa-msedge",
+      "request": "launch",
+      "url": "http://127.0.0.1:4173/rust-preview.html?view=city&wasmDebug=1&seed=72",
+      "webRoot": "${workspaceFolder}",
+      "enableDWARF": true,
+      "preLaunchTask": "ecology: build debug WASM"
+    },
+    {
+      "name": "Ecology: step regression test (JavaScript)",
+      "type": "pwa-node",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "stopOnEntry": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    }
+  ]
+}

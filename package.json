@@ -1,0 +1,25 @@
+{
+  "name": "wind-diver-simulation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "export": "node export.mjs",
+    "rust:build": "node build-rust.mjs",
+    "rust:test": "node verify-rust-core.mjs",
+    "rust:build:debug": "node build-rust.mjs --debug",
+    "debug:check": "node debug/run.mjs",
+    "debug:status": "node debug/status.mjs",
+    "debug:replay": "node debug/replay.mjs",
+    "debug:browser": "node debug/verify-browser.mjs --headed --inspect",
+    "debug:trace": "playwright show-trace",
+    "debug:format": "node debug/format.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "prettier": "3.9.10"
+  }
+}

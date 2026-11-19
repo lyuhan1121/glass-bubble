@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {createCreature} from './glass-bubble.js';
+import {sensingBounds} from './sensing-bounds.js';
+import {insectDistance} from './insect-proximity.js';
+import {flowerDistance} from './flower-proximity.js';
+import {Reproduction} from './reproduction.js';
+const source=createCreature({effects:false}),root=source.root.clone(true),body=root.getObjectByName('JellyBody'),model={root,body};assert.equal(typeof body.userData.sensingBounds.clone,'undefined');const restored=sensingBounds(body);assert.ok(restored.isBox3);assert.deepEqual(restored.min.toArray(),source.body.userData.sensingBounds.min.toArray());assert.equal(sensingBounds(body),restored);
+const insect=new T.Group();insect.add(new T.Mesh(new T.SphereGeometry(.01,8,6),new T.MeshBasicMaterial()));insect.position.set(restored.max.x+.03,0,0);assert.ok(Math.abs(insectDistance(model,[{fly:insect,hidden:0}])-.02)<1e-6);const plant=new T.Mesh(new T.BoxGeometry(.02,.02,.02),new T.MeshBasicMaterial());plant.position.set(restored.max.x+.04,0,0);assert.ok(Math.abs(flowerDistance(model,[{plant}])-.03)<1e-6);
+const r=new Reproduction(new T.Group(),[],[{plant}],{insects:[{fly:insect,hidden:0}]});r.start('1');r.setSeason('summer');r.advance(45);assert.equal(r.scenarios[0].formed,1);assert.ok(r.scenarios[0].clusters[0].youngVisual.body.userData.sensingBounds.isBox3);r.clear();console.log('PASS: cloned bounds restored, insect 2 cm, flower 3 cm, juvenile hatching simulation without TypeError.');

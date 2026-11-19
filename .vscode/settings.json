@@ -1,0 +1,16 @@
+{
+  "todo-tree.general.tags": ["BUG", "REVIEW", "FIXED"],
+  "todo-tree.filtering.includeGlobs": ["**/debug/STATUS.md"],
+  "todo-tree.filtering.excludeGlobs": [
+    "**/node_modules/**",
+    "**/rust-ecology/target/**",
+    "**/debug/runs/**"
+  ],
+  "todo-tree.regex.regex": "($TAGS):",
+  "todo-tree.highlights.defaultHighlight": { "type": "text", "gutterIcon": true },
+  "todo-tree.highlights.customHighlight": {
+    "BUG": { "foreground": "#ef4444", "icon": "bug", "iconColour": "#ef4444" },
+    "REVIEW": { "foreground": "#eab308", "icon": "clock", "iconColour": "#eab308" },
+    "FIXED": { "foreground": "#22c55e", "icon": "check", "iconColour": "#22c55e" }
+  }
+}

@@ -1,0 +1,5 @@
+import {performance} from 'node:perf_hooks';
+import * as T from 'three';
+import {Reproduction} from './reproduction.js';
+import {createEcology} from './ecology.js';
+const parent=new T.Group(),ecology=createEcology(parent),r=new Reproduction(parent,ecology.foods,ecology.flowers,ecology);r.gpuWater=process.argv.includes('--gpu');r.start(Array(25).fill(2));for(const s of r.scenarios)for(const c of s.clusters){c.mergeTime=0;c.hatchAge=7;c.formed=true;c.nutrition=36;}r.update(.05,{deform:false});let lights=0,meshes=0,triangles=0;parent.traverse(o=>{if(o.isPointLight)lights++;if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});let t=performance.now();for(let i=0;i<10;i++)r.update(.05,{deform:false});const physics=performance.now()-t;t=performance.now();r.renderGeometry();const geometry=performance.now()-t;console.log(JSON.stringify({population:50,gpu:r.gpuWater,lights,meshes,triangles:Math.round(triangles),tenStepsMs:Math.round(physics),geometryMs:Math.round(geometry)}));r.clear();

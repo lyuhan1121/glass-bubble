@@ -1,0 +1,7 @@
+import * as T from 'three';
+import assert from 'node:assert/strict';
+import {Reproduction} from './reproduction.js';
+const nursery=new Reproduction(new T.Group());nursery.start('1');nursery.advance(45);nursery.setSeason('summer');nursery.advance(10);const c=nursery.scenarios[0].clusters[0],start=c.baby.getWorldPosition(new T.Vector3());c.swimGoal=new T.Vector3(1.4,-2.4,18);c.swimTimer=100;
+for(let i=0;i<600;i++){nursery.advance(.05);const p=c.baby.getWorldPosition(new T.Vector3());assert.ok(p.y<0);assert.ok(p.x>=1&&p.x<=7.5&&Math.abs(p.z)<=24);assert.equal(c.adult,undefined);}assert.ok(c.baby.getWorldPosition(new T.Vector3()).distanceTo(start)>3);assert.equal(c.nutrition,0);
+const food={fish:new T.Object3D(),hidden:0};nursery.foods=[food];for(let i=0;i<36;i++){food.hidden=0;food.fish.visible=true;food.fish.position.copy(c.baby.getWorldPosition(new T.Vector3()));nursery.advance(1.05);}assert.ok(c.adult);assert.equal(c.baby.scale.x,1);nursery.foods=[];let crossed=false;
+for(let i=0;i<800;i++){nursery.advance(.05);const p=c.adult.motion.position;if(p.y>1&&p.y<2.2){crossed=true;assert.ok(p.x>=3&&p.x<=5&&Math.abs(p.z)<=2);}assert.ok(p.toArray().every(Number.isFinite));}assert.ok(crossed);assert.ok(c.adult.motion.position.y>2.4);assert.equal(c.adult.sim.state,'fly');console.log(JSON.stringify({freeWaterRoaming:true,juvenileStaysUnderwater:true,nutritionUnlocksFlight:true,usesAccessBreach:true,adultFlight:true}));

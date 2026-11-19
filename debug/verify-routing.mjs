@@ -1,0 +1,10 @@
+import {spawnSync} from 'node:child_process';
+import path from 'node:path';
+import {readFile} from 'node:fs/promises';
+const cargo=path.join(process.env.USERPROFILE,'.cargo','bin','cargo.exe');
+const result=spawnSync(cargo,['build','--manifest-path','rust-ecology/Cargo.toml','--offline','--target','wasm32-unknown-unknown','--features','routing-verification','--target-dir','debug/routing-build'],{stdio:'inherit'});
+if(result.error)throw result.error;
+if(result.status!==0)process.exit(result.status??1);
+const {instance}=await WebAssembly.instantiate(await readFile(new URL('./routing-build/wasm32-unknown-unknown/debug/glass_bubble_ecology.wasm',import.meta.url)),{});
+instance.exports.verify_routes();
+console.log('Routing cases passed: connected side passages, clear gap, blocked goal, non-orbiting entrance and exit.');

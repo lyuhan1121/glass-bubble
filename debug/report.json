@@ -1,0 +1,3418 @@
+{
+  "generatedAt": "2026-11-19T08:10:14.059Z",
+  "runId": null,
+  "legend": {
+    "red": "🔴 未修正／驗證失敗",
+    "yellow": "🟡 待處理／待驗證",
+    "green": "🟢 已修正且驗證通過"
+  },
+  "issues": [
+    {
+      "id": "ECO-001",
+      "title": "多人遊戲的吵架事件原本無法觸發",
+      "status": "green",
+      "reproduce": "族群超過 5 隻後觀察傳球遊戲；舊版只建立兩人組。",
+      "resolution": "建立 2～5 隻的真實邀玩群組，讓傳球不均事件可達。",
+      "next": "重新跑社交回歸測試。",
+      "tests": [
+        "social",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm",
+        "rust-worker.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "if g.age >= 8.",
+          "line": 1710
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:25.988Z",
+        "tests": [
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-worker.js": "cb2135f4e2bc721eced2520c5eedca7e830d36881672bf79fa713e361634d652",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-002",
+      "title": "不同同伴的拒絕無法累積挫折",
+      "status": "green",
+      "reproduce": "35 秒內被兩位不同同伴拒絕，舊版總是重設次數。",
+      "resolution": "在 35 秒內累積遭拒次數，第二次真實拒絕引起爭執。",
+      "next": "確認不同拒絕者確實觸發生氣。",
+      "tests": [
+        "social"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "c.refusals = if self.time - c.last_refusal",
+          "line": 1925
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.003Z",
+        "tests": [
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          }
+        ],
+        "hashes": {
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-003",
+      "title": "飛行與遠處社交集中在中央窄走廊",
+      "status": "green",
+      "reproduce": "在完整花海生成 1000 隻並模擬 80 秒，檢查兩側活動範圍。",
+      "resolution": "使用花海邊界配置探索目標，加入建築繞行與碰撞保護。",
+      "next": "驗證兩端可達、遠處能社交、水域偏好及避開塔樓。",
+      "tests": [
+        "space",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "rust-configuration.js",
+        "wasm/ecology.wasm",
+        "rust-app.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn flight_waypoint",
+          "line": 234
+        },
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn target(self",
+          "line": 117
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.088Z",
+        "tests": [
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-004",
+      "title": "修正社交時必須保留情緒與生命週期限制",
+      "status": "green",
+      "reproduce": "測試 5 隻與 1000 隻，跨越手動季節及年度切換。",
+      "resolution": "每季每隻保留至少 20% 一般狀態；低於 6 隻不啟用社交情緒。",
+      "next": "重驗情緒預算、繁殖、孵化及季節重設。",
+      "tests": [
+        "core",
+        "social"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "impl Mood",
+          "line": 564
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.127Z",
+        "tests": [
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-005",
+      "title": "Worker 崩潰後等待中的指令可能永遠無法完成",
+      "status": "green",
+      "reproduce": "在初始化和指令尚未完成時觸發 Worker.onerror。",
+      "resolution": "同時拒絕所有等待中的 Promise，清理佇列，終止損壞 Worker，後續請求立即失敗。",
+      "next": "用可控 Worker 測試初始化、佇列、例外與終止行為。",
+      "tests": [
+        "client",
+        "browser"
+      ],
+      "files": [
+        "rust-client.js",
+        "rust-worker.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-client.js",
+          "anchor": "this.worker.onerror",
+          "line": 34
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.145Z",
+        "tests": [
+          {
+            "id": "client",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 128,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/client.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-client.mjs": "c400b534e73f236307cc19fef2b6519ef51217b2279f72ecadd671f238344621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-worker.js": "cb2135f4e2bc721eced2520c5eedca7e830d36881672bf79fa713e361634d652"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-006",
+      "title": "壓縮在單行的程式與 release WASM 無法精確對照來源逐行除錯",
+      "status": "green",
+      "reproduce": "release WASM 已移除 DWARF，複雜函式擠在一行，來源中斷點難以定位。",
+      "resolution": "使用 rustfmt、Prettier 展開程式，另建保留 DWARF 的零最佳化 debug WASM，提供固定種子重現及 VS Code 設定。",
+      "next": "確認來源行號解析、除錯資訊與重現腳本。",
+      "tests": [
+        "symbols",
+        "stepping"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "rust-ecology/Cargo.toml",
+        "build-rust.mjs",
+        "debug/replay.mjs",
+        "wasm/ecology.debug.wasm",
+        ".vscode/launch.json",
+        "debug/verify-stepping.mjs"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn move_animals",
+          "line": 2014
+        },
+        {
+          "file": "debug/replay.mjs",
+          "anchor": "core.step(0.05)",
+          "line": 27
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.209Z",
+        "tests": [
+          {
+            "id": "symbols",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 726,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/symbols.log"
+          },
+          {
+            "id": "stepping",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 2017,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/stepping.log"
+          }
+        ],
+        "hashes": {
+          ".vscode/launch.json": "1e593e6f082ed2550e57613121fd674b1556416530db90e630ff9cb80b9522c5",
+          "build-rust.mjs": "6d596133e5acd13a95046e1e77e89d33182b690f256472834e36a3b0bb160bff",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/replay.mjs": "ac736544f35f65b7cbc76780a92831cc08c7740e3d29dafaa44ae5f61bf992dc",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-stepping.mjs": "16c7c105cbeaa4ae05c7fa7bb6dae47616d5581957e5b748273cffc4fea91e2d",
+          "debug/verify-symbols.mjs": "3a01b89dd5b8488cdea9b43dfe783dbc2e9fa7bf463c96db468b29f72f5ddb71",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/Cargo.toml": "d8b02c29683941eeb591e4b3c9bfd5b6b5200e0437265218800b5637ea84b34b",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "wasm/ecology.debug.wasm": "59ca49c5a360a5fcba6d0ba7954c16d12539080be746cd75859a165330fde762",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-007",
+      "title": "根網址仍指向舊 JavaScript 版，Rust 版使用專屬預覽網址",
+      "status": "yellow",
+      "reproduce": "比較 index.html 與 rust-preview.html 的 script 入口。",
+      "resolution": "",
+      "next": "待完整移植驗收後統一正式入口；本次保留既有生態頁面。",
+      "tests": [],
+      "files": [
+        "index.html",
+        "rust-preview.html"
+      ],
+      "locations": [
+        {
+          "file": "index.html",
+          "anchor": "app.js?v=",
+          "line": 12
+        }
+      ],
+      "stale": false,
+      "statusLabel": "🟡 待處理／待驗證"
+    },
+    {
+      "id": "ECO-009",
+      "title": "除錯看板缺少頁籤圖示，瀏覽器出現 404",
+      "status": "green",
+      "reproduce": "開啟 debug/index.html；Playwright Trace 的主控台記錄顯示 /favicon.ico 回傳 404。",
+      "resolution": "為除錯看板指定內嵌 SVG 圖示，不再請求不存在的檔案。",
+      "next": "重新驗證看板載入、狀態篩選及主控台無錯誤。",
+      "tests": [
+        "browser"
+      ],
+      "files": [
+        "debug/index.html",
+        "debug/dashboard.js",
+        "debug/dashboard.css"
+      ],
+      "locations": [
+        {
+          "file": "debug/index.html",
+          "anchor": "rel=\"icon\"",
+          "line": 8
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.236Z",
+        "tests": [
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "debug/dashboard.css": "8334cc021aeee805a3f735a34f47b19c797bd2fd7751e01868ea2e1efa1c5a5c",
+          "debug/dashboard.js": "dce6605c1829aaf7a9be52514f054411f299c23d0b6fe438381898fafe29f70c",
+          "debug/index.html": "e0e8e671eabab32ba3db8687a0124e036de2a044c98af0305ee81eafe6990a0e",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-010",
+      "title": "地下鐵道水域只有直線及單一出口，覓食與產卵過度集中",
+      "status": "green",
+      "reproduce": "舊水域只有中央直線，所有成年生物經同一破口進出，食物與產卵位置未涵蓋花海兩側。",
+      "resolution": "建置九站相連的轉彎鐵道路網、18 個實際出口，共用可見幾何與 Rust 導航；食物依站平均，覓食依歷次使用分流、產卵按當季站區配額分配，並提供路網圖與車站視角。",
+      "next": "完成整輪瀏覽器與回歸驗證。",
+      "tests": [
+        "water",
+        "core",
+        "social",
+        "space",
+        "browser"
+      ],
+      "files": [
+        "water-network.js",
+        "railway-water.js",
+        "rust-ecology/src/water.rs",
+        "rust-ecology/src/lib.rs",
+        "habitat.js",
+        "ecology.js",
+        "flower-meadow.js",
+        "rust-configuration.js",
+        "rust-app.js",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "water-network.js",
+          "anchor": "export const WATER_NETWORK",
+          "line": 47
+        },
+        {
+          "file": "rust-ecology/src/water.rs",
+          "anchor": "pub fn waypoint",
+          "line": 326
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.357Z",
+        "tests": [
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-ecology/src/water.rs": "a0a8a3c2e48f07d65b93729ccc4e52495fa514f8a180347fd652ffe574f6776d",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-011",
+      "title": "自動覓食會在潛水恢復期內立即重啟，妨礙真正離開出口",
+      "status": "green",
+      "reproduce": "低飽足個體潛水滿 18 秒，切回上浮後，下一步又被飢餓條件切回潛水。",
+      "resolution": "自動覓食必須先完成上浮並尊重恢復時間；結束潛水後選鄰近站區出口。",
+      "next": "驗證九站實際都有出水事件，並重跑原本生命週期與社交案例。",
+      "tests": [
+        "water",
+        "core",
+        "social",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "rust-ecology/src/water.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "c.recovery <= 0.",
+          "line": 2098
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.411Z",
+        "tests": [
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-ecology/src/water.rs": "a0a8a3c2e48f07d65b93729ccc4e52495fa514f8a180347fd652ffe574f6776d",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-012",
+      "title": "高空水域總覽被原本城市濃霧遮住，難以查看完整路網",
+      "status": "green",
+      "reproduce": "在軟體繪圖測試的 railway-network.png 中，遠處水道幾乎被城市霧效蓋住。",
+      "resolution": "提供依視窗比例取景的專用路網剖面鏡頭，降低該視角的霧密度；一般城市與車站視角沿用原設定。",
+      "next": "驗證鏡頭、霧密度及實際路網截圖。",
+      "tests": [
+        "browser"
+      ],
+      "files": [
+        "rust-app.js",
+        "water-network-ui.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-app.js",
+          "anchor": "next === 'watermap'",
+          "line": 191
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.484Z",
+        "tests": [
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-008",
+      "title": "1000 隻長時間的真實 GPU 流暢度尚未完整驗收",
+      "status": "yellow",
+      "reproduce": "在使用者電腦持續模擬多代、不同鏡頭與顯示解析度，記錄幀時間與記憶體。",
+      "resolution": "",
+      "next": "待實機長時間效能驗收。WASM 運算與軟體繪圖測試不能代表每台裝置的 FPS。",
+      "tests": [],
+      "files": [
+        "rust-crowd-view.js",
+        "rust-environment-view.js",
+        "rust-app.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-crowd-view.js",
+          "anchor": "export class RustCrowdView",
+          "line": 11
+        }
+      ],
+      "stale": false,
+      "statusLabel": "🟡 待處理／待驗證"
+    },
+    {
+      "id": "ECO-013",
+      "title": "出口、牆邊與一樓休息路線造成璃泡獸停滯",
+      "status": "green",
+      "reproduce": "release WASM，railway=true，seed=72，1000 隻，關閉自動季節；id=481 在約第 15 秒位於 (1.849,2.116,0.830)，連續 10 秒不移動。probe-motion.mjs。",
+      "resolution": "出口先對準開口再上升，側向碰撞保留合法垂直移動；建築碰撞保留安全的單軸滑動；一樓室內路線不再誤判成水域穿越，休息到站防止慣性低於床位。固定 seed=72、1000 隻、240 模擬秒測試排除合法休息後連續 10 秒停滯。",
+      "next": "以本次完整回歸結果判定；保留合法休息、地形與生態規則。",
+      "tests": [
+        "motion",
+        "water",
+        "space",
+        "core",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm",
+        "debug/probe-motion.mjs",
+        "rust-ecology/src/water.rs",
+        "verify-rust-water.mjs"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "!self.water.through_opening(c.p)",
+          "line": 2561
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.613Z",
+        "tests": [
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-ecology/src/water.rs": "a0a8a3c2e48f07d65b93729ccc4e52495fa514f8a180347fd652ffe574f6776d",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-014",
+      "title": "批次顯示的璃泡獸身體與尾部沒有柔軟變形",
+      "status": "green",
+      "reproduce": "RustCrowdView 的細節模型池外，body 與 tails 只有固定變換，翼膜僅整片旋轉；數量超過 6 隻或遠處個體移動時僵硬。",
+      "resolution": "批次身體、耳朵、翼膜與尾部加入 GPU 連續頂點變形及法線更新，翼膜在原輪廓內細分，尾部增加縱向段；動畫時間沿用模擬時間，因此暫停保持靜止。瀏覽器逐部位影像比較及 shader 編譯驗證。",
+      "next": "以完整回歸與瀏覽器部位動畫證據驗證。",
+      "tests": [
+        "motion-view",
+        "browser"
+      ],
+      "files": [
+        "rust-crowd-view.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-crowd-view.js",
+          "anchor": "this.part(this.body",
+          "line": 219
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.662Z",
+        "tests": [
+          {
+            "id": "motion-view",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 5518,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-motion-view.mjs": "6d5ec76d3051c06f3708eb5138bd0633ff9c813f47f55e391c67a3301a0f9915",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-015",
+      "title": "幼體追逐相同食物而重疊，體態與游動節奏同步",
+      "status": "green",
+      "reproduce": "幼體群體孵化後在同一水域覓食；最近食物目標沒有負載分流與間距避讓；完整模型共用 time，批次模型以位置當相位，靠近或重疊時同步。",
+      "resolution": "幼體使用每步凍結的水中鄰近快照做尺寸感知與預測避讓；食物目標分流，被占用時選擇個別隨機探索位置；出生方向、速度、轉向與探索間隔各自不同。詳細與批次模型以穩定 ID 的相位及速率驅動變形，不使用相鄰位置當動畫相位。保留實際攝食才成長、冬季減速、原水域範圍及暫停規則。",
+      "next": "用三組真實孵化與稀少食物情境、無食物成長限制、同位置動畫差異、模型切換與完整回歸驗證。",
+      "tests": [
+        "juveniles",
+        "motion-view",
+        "core",
+        "water",
+        "motion",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm",
+        "rust-crowd-view.js",
+        "crowd-water.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "if !c.grown() {",
+          "line": 2190
+        },
+        {
+          "file": "rust-crowd-view.js",
+          "anchor": "animateBubble(m,",
+          "line": 312
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.757Z",
+        "tests": [
+          {
+            "id": "juveniles",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 10899,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/juveniles.log"
+          },
+          {
+            "id": "motion-view",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 5518,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-juveniles.mjs": "3a88fbe7941ee00a26df70a26244250379766982e9ad23b276bb376bc2ab3d8e",
+          "debug/verify-motion-view.mjs": "6d5ec76d3051c06f3708eb5138bd0633ff9c813f47f55e391c67a3301a0f9915",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-016",
+      "title": "批次個體的情緒缺少自發光，陰影中看不出變色",
+      "status": "green",
+      "reproduce": "RustCrowdView 批次 body 材質只改 instanceColor，沒有逐個體情緒 emissive；在低照明下喜悅、憤怒、悲傷難以辨認。以真實瀏覽器低光影像檢查黃紅藍。",
+      "resolution": "批次個體新增獨立 RGB／強度頂點屬性，材質呈現情緒自發光，受隱形、分解及生命狀態限制。低光真實瀏覽器驗證喜悅黃光、憤怒紅光、悲傷藍光、正常／隱形／分解恢復；真實社交測試確認三種情緒強度可達。保留 6 隻門檻與每季一般狀態至少20%。",
+      "next": "完整回歸後以來源指紋與影像證據判定。",
+      "tests": [
+        "emotion-render",
+        "social",
+        "motion-view",
+        "browser"
+      ],
+      "files": [
+        "rust-crowd-view.js",
+        "crowd-water.js",
+        "verify-rust-social.mjs"
+      ],
+      "locations": [
+        {
+          "file": "rust-crowd-view.js",
+          "anchor": ".lerp(PALETTE[mood]",
+          "line": 212
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.808Z",
+        "tests": [
+          {
+            "id": "emotion-render",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3644,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-render.log"
+          },
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "motion-view",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 5518,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-emotion-render.mjs": "4ebb022e79ad5ff959bdd556673e49d1f0afd4b5239942f758bdb7e9bcbddb28",
+          "debug/verify-motion-view.mjs": "6d5ec76d3051c06f3708eb5138bd0633ff9c813f47f55e391c67a3301a0f9915",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-017",
+      "title": "社交集合、房間切換與快照追趕導致突進或瞬間直線位移",
+      "status": "green",
+      "reproduce": "追蹤 seed72 1000隻 240秒的每個0.05秒步長；另測顯示快照延遲、排序變更與重啟，定位超速及跳位。",
+      "resolution": "社交集合沿合法飛行 waypoint 並限制速度，排除正在進出房間的個體；房間所有路段插值加上尺寸年齡／情緒速度上限，床位保護僅阻止向下越過原有高度。顯示端保存具時間戳記的快照，依 ID 插值、保留轉角、延遲恢復限速，重啟清除舊姿態。seed72、1000隻、240秒每步位移從最高5.502公尺降為0.192公尺（0.05秒）；本次測試沒有超速跳變。",
+      "next": "完整回歸確認路徑／快照連續性且沒有重新卡住；保留頂板遮蓋與18個入口。",
+      "tests": [
+        "continuity",
+        "presentation",
+        "motion",
+        "space",
+        "water",
+        "core",
+        "social",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm",
+        "rust-app.js",
+        "actor-presentation.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "let waypoint = flight_waypoint(c.p, target",
+          "line": 1755
+        },
+        {
+          "file": "rust-app.js",
+          "anchor": "function interpolate(now)",
+          "line": 494
+        },
+        {
+          "file": "actor-presentation.js",
+          "anchor": "export class ActorPresentation",
+          "line": 18
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.900Z",
+        "tests": [
+          {
+            "id": "continuity",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 26412,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+          },
+          {
+            "id": "presentation",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 72,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/presentation.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/probe-continuity.mjs": "9e19bb4fdc46dcb747f5da5d2591d689b749867b3cb45aaa0c213525f4048391",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-presentation.mjs": "4b22768194f0ce5b6be4f1aef6a0ce9d0f5698b3f1456ffbbb5e7246240dce36",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-018",
+      "title": "瀏覽器回歸受軟體繪圖與自然季節時序影響",
+      "status": "green",
+      "reproduce": "debug/runs/2026-10-29T10-30-12-994Z/browser.trace.zip；1000隻及重設、模型操作通過後，waterNetworkView 等待可見穩定30秒逾時。Trace中面板open，沒有JS錯誤；尚未證實為產品邏輯故障。",
+      "resolution": "保留1000隻、重設與模型操作的原斷言，獨立載入城市頁驗證初始頂板關閉，再驗證繁衍與路網。Trace確認面板open且無JS錯誤；聚焦後按Enter可正常觸發視角及頂板，滑鼠自動化仍等待動畫幀穩定逾時，因此路網按鈕改用真實鍵盤操作，保留可見性與所有功能斷言。重驗時僅重用來源未變、檔案時間早於原測試的通過檢查，保存父回歸及重驗前後SHA256。 相機目標座標使用1e-6公尺容差，避免OrbitControls浮點尾差造成錯誤失敗；仍驗證指定車站的實際座標。 手動繁衍明確暫停並固定春季，避免圖形驗證跨季。新增--native-gpu參數使用本機Intel Arc D3D11實際點擊驗收，記錄renderer；不代表原SwiftShader逾時已消失，也不宣稱GPU FPS。 瀏覽器功能回歸將軟體繪圖畫布倍率限於0.35，保留全部場景幾何、1000隻、原功能斷言與總覽截圖；正常產品解析度不變。；2026-10-29 展示模式案例先切夏季，避免 reset 產生的春季待產任務在暫停且僅步進0.05秒時正確覆蓋手動模式；保留自然繁殖水域回歸與逾時狀態診斷。",
+      "next": "重驗瀏覽器路網鍵盤操作，保留原失敗Trace；不宣稱軟體繪圖代表實機GPU效能。",
+      "tests": [
+        "browser"
+      ],
+      "files": [
+        "debug/verify-browser.mjs"
+      ],
+      "locations": [
+        {
+          "file": "debug/verify-browser.mjs",
+          "anchor": "mark('reset and model control verified')",
+          "line": 135
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.912Z",
+        "tests": [
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-019",
+      "title": "長直線、先垂直升高與水域中心節點造成軌道式移動",
+      "status": "green",
+      "reproduce": "空曠區以5隻關閉社交追蹤20秒，計算持續轉向比例；寬水域跨兩個節點仍先沿L形中心線。建築避障固定先原地升高，長距離飛行目標很少改變。",
+      "resolution": "空中與水中加入基於個體ID的連續平順轉向，較短間隔更新探索目標；遊戲位置也各自漂移。建築避讓優先選安全側邊，保留屋頂備援與碰撞限制。水域用實際站區／通道矩形聯集驗證整段路徑，合法時斜向直達並看前方節點，不強迫先回中心點。保持入口、房門、個體間距、情緒和速度上限。空曠5隻20秒測試持續轉向約93%，原約34%；寬水域走斜線，L形乾地仍不可穿越。 安全側繞包含目標高度與下一可見轉角的實際距離；受阻時短暫保留所選繞角，目標改變、抵達轉角或已能直達就解除，避免相鄰建築間每幀反覆改選。1000隻240秒停滯重測為零。",
+      "next": "完整回歸驗證轉向、城市避障、九站進出、幼體間距、情緒、停滯與單步位移；一般預覽維持頂板遮蓋。",
+      "tests": [
+        "steering",
+        "continuity",
+        "motion",
+        "water",
+        "space",
+        "social",
+        "juveniles",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "rust-ecology/src/water.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn flight_waypoint",
+          "line": 234
+        },
+        {
+          "file": "rust-ecology/src/water.rs",
+          "anchor": "pub fn waypoint",
+          "line": 326
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:26.974Z",
+        "tests": [
+          {
+            "id": "steering",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 130,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/steering.log"
+          },
+          {
+            "id": "continuity",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 26412,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "juveniles",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 10899,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/juveniles.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-continuity.mjs": "9e19bb4fdc46dcb747f5da5d2591d689b749867b3cb45aaa0c213525f4048391",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-juveniles.mjs": "3a88fbe7941ee00a26df70a26244250379766982e9ad23b276bb376bc2ab3d8e",
+          "debug/verify-steering.mjs": "204afa90d60112be9cc33306a2c4aaa55dfa38219c31f264a8e9b9f9d42917ea",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-ecology/src/water.rs": "a0a8a3c2e48f07d65b93729ccc4e52495fa514f8a180347fd652ffe574f6776d",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-020",
+      "title": "幼體只是縮小成年模型，缺少球體與器官生長順序",
+      "status": "green",
+      "reproduce": "RustCrowdView 在nutrition=0仍繪製眼睛、耳朵、尾部與完整雙鰭，身體仍是成年橢球；遠近模型都缺少階段。",
+      "resolution": "以實際攝食營養控制球體→眼睛與耳朵→尾巴→雙鰭；器官平順長出，雙鰭與身體同步漸大。遠近模型共用生長曲線，插值包含營養，模型池恢復原始縮放，成年形態維持一致。",
+      "next": "依實際攝食數實作球體→眼睛與耳朵→尾巴→雙鰭，雙鰭與身體連續長大；統一遠近模型與視覺插值，驗證模型池重用不殘留隱藏或縮放。",
+      "tests": [
+        "development",
+        "motion-view",
+        "juveniles",
+        "presentation",
+        "core",
+        "browser"
+      ],
+      "files": [
+        "rust-crowd-view.js",
+        "actor-presentation.js",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-crowd-view.js",
+          "anchor": "this.part(this.body",
+          "line": 219
+        },
+        {
+          "file": "rust-crowd-view.js",
+          "anchor": "detail(pool,",
+          "line": 293
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.049Z",
+        "tests": [
+          {
+            "id": "development",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 6295,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/development.log"
+          },
+          {
+            "id": "motion-view",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 5518,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+          },
+          {
+            "id": "juveniles",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 10899,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/juveniles.log"
+          },
+          {
+            "id": "presentation",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 72,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/presentation.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-development.mjs": "c90a24cfb6e40b9334fafeeb968f0cf93c566a95c34718955669f95242f266a2",
+          "debug/verify-juveniles.mjs": "3a88fbe7941ee00a26df70a26244250379766982e9ad23b276bb376bc2ab3d8e",
+          "debug/verify-motion-view.mjs": "6d5ec76d3051c06f3708eb5138bd0633ff9c813f47f55e391c67a3301a0f9915",
+          "debug/verify-presentation.mjs": "4b22768194f0ce5b6be4f1aef6a0ce9d0f5698b3f1456ffbbb5e7246240dce36",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-021",
+      "title": "飛行仍有垂直避障與碰撞後單軸滑動，缺少持續隨機彎飛",
+      "status": "green",
+      "reproduce": "flight_waypoint的屋頂備援使用相同x/z垂直升高；碰撞回退只選單軸，入口偏移被歸零，仍形成電梯與軌道。",
+      "resolution": "移除原地升高備援；使用可見的斜向繞行點、個別連續彎飛、入口向心弧線、場邊反向與掃掠檢查的斜向碰撞回退。建築安全邊界加大，保護展開的雙鰭。以雙種子1000隻合計80秒逐步驗證非垂直與建築安全，並提高既有曲線飛行比例門檻。",
+      "next": "改為安全斜向繞行、持續個體轉向與入口弧線；驗證逐步掃掠不穿模及非垂直位移。",
+      "tests": [
+        "flight-safety",
+        "steering",
+        "motion",
+        "continuity",
+        "space",
+        "water",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "rust-ecology/src/water.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn flight_waypoint",
+          "line": 234
+        },
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn course_drift",
+          "line": 472
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.109Z",
+        "tests": [
+          {
+            "id": "flight-safety",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 64436,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/flight-safety.log"
+          },
+          {
+            "id": "steering",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 130,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/steering.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "continuity",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 26412,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-continuity.mjs": "9e19bb4fdc46dcb747f5da5d2591d689b749867b3cb45aaa0c213525f4048391",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-flight-safety.mjs": "f7ed1351e9208a561e5a6da4ffaf1632d7fdc42c3c3a80d0c2720a8989f7926e",
+          "debug/verify-steering.mjs": "204afa90d60112be9cc33306a2c4aaa55dfa38219c31f264a8e9b9f9d42917ea",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-ecology/src/water.rs": "a0a8a3c2e48f07d65b93729ccc4e52495fa514f8a180347fd652ffe574f6776d",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-022",
+      "title": "多棟建築阻擋時未搜尋連續側繞通路",
+      "status": "green",
+      "reproduce": "flight_waypoint 只檢查最近建築兩個角點，失敗直接斜升越頂；建築間可通行的連續側繞被忽略。",
+      "resolution": "側繞檢查全部四個角點；失敗時搜尋等高度可見角點路網，找連續建築間通路後才考慮斜升。",
+      "next": "執行完整回歸。",
+      "tests": [
+        "routing",
+        "flight-safety",
+        "steering",
+        "motion",
+        "continuity",
+        "space",
+        "water",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm",
+        "rust-ecology/Cargo.toml"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn flight_waypoint",
+          "line": 234
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.169Z",
+        "tests": [
+          {
+            "id": "routing",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 406,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/routing.log"
+          },
+          {
+            "id": "flight-safety",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 64436,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/flight-safety.log"
+          },
+          {
+            "id": "steering",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 130,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/steering.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "continuity",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 26412,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-continuity.mjs": "9e19bb4fdc46dcb747f5da5d2591d689b749867b3cb45aaa0c213525f4048391",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-flight-safety.mjs": "f7ed1351e9208a561e5a6da4ffaf1632d7fdc42c3c3a80d0c2720a8989f7926e",
+          "debug/verify-routing.mjs": "21bb7826ada8689ddabad75388c67dff40285149effb3f9dbc1a8221f341e811",
+          "debug/verify-steering.mjs": "204afa90d60112be9cc33306a2c4aaa55dfa38219c31f264a8e9b9f9d42917ea",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/Cargo.toml": "d8b02c29683941eeb591e4b3c9bfd5b6b5200e0437265218800b5637ea84b34b",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-023",
+      "title": "情緒觀察未明示目前族群不足六隻",
+      "status": "green",
+      "reproduce": "一般啟動只有一隻，Mood::step 在族群不足六隻時關閉情緒；說明文字未直接反映當前啟用狀態。城市1000隻、seed72、60秒基準 visibleShare=0.4138917。",
+      "resolution": "情緒說明依實際存活族群顯示已啟用或不足六隻，解釋社交條件與4–8秒持續時間，保留既有生態規則。",
+      "next": "執行社交與瀏覽器回歸。",
+      "tests": [
+        "social",
+        "browser"
+      ],
+      "files": [
+        "rust-app.js",
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-app.js",
+          "anchor": "'emotionExplanation'",
+          "line": 53
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.236Z",
+        "tests": [
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-024",
+      "title": "近乎垂直的陡升降與外側房間電梯路線仍存在",
+      "status": "green",
+      "reproduce": "seed72城市1000隻60秒，175923個移動步的水平位移小於垂直位移0.8倍；舊安全測試只檢查0.05倍且略過休息。city-rooms.js外側房間approach與屋頂點同x/z。",
+      "resolution": "自由飛行與休息接近階段水平速度至少為升降速度2倍；邊界反射與碰撞回退約束實際位移。移除房間外側強制越頂及室內原地升降點，抵達時立即更新下一段目標。安全回歸延長到雙種子各240秒並涵蓋休息、出房及真實房間牆面。",
+      "next": "完成完整回歸並重開城市頁。",
+      "tests": [
+        "flight-safety",
+        "routing",
+        "steering",
+        "motion",
+        "continuity",
+        "space",
+        "water",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "city-rooms.js",
+        "rust-ecology/src/water.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn slanted",
+          "line": 487
+        },
+        {
+          "file": "city-rooms.js",
+          "anchor": "restRoute=",
+          "line": 16
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.284Z",
+        "tests": [
+          {
+            "id": "flight-safety",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 64436,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/flight-safety.log"
+          },
+          {
+            "id": "routing",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 406,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/routing.log"
+          },
+          {
+            "id": "steering",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 130,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/steering.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "continuity",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 26412,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-continuity.mjs": "9e19bb4fdc46dcb747f5da5d2591d689b749867b3cb45aaa0c213525f4048391",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-flight-safety.mjs": "f7ed1351e9208a561e5a6da4ffaf1632d7fdc42c3c3a80d0c2720a8989f7926e",
+          "debug/verify-routing.mjs": "21bb7826ada8689ddabad75388c67dff40285149effb3f9dbc1a8221f341e811",
+          "debug/verify-steering.mjs": "204afa90d60112be9cc33306a2c4aaa55dfa38219c31f264a8e9b9f9d42917ea",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-ecology/src/water.rs": "a0a8a3c2e48f07d65b93729ccc4e52495fa514f8a180347fd652ffe574f6776d",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-025",
+      "title": "精細模型重用後成年璃泡獸的耳朵縮為零",
+      "status": "green",
+      "reproduce": "詳細模型的Feeler父群組有重設縮放，WaterEar子網格沒有；develop每幀乘上幼體head倍率後，模型池回到第一隻成體仍保留零或縮小耳朵。",
+      "resolution": "每幀恢復WaterEar子網格與Feeler父群組的原始縮放，再套用當幀生長倍率。新增幼體連續120幀不累積縮小、幼體ID77切回成體ID1恢復雙耳實際尺寸的瀏覽器回歸。修正前已重現測試失敗。",
+      "next": "完整回歸與重開城市頁。",
+      "tests": [
+        "development",
+        "motion-view",
+        "emotion-render",
+        "browser"
+      ],
+      "files": [
+        "rust-crowd-view.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-crowd-view.js",
+          "anchor": "const scales = new Map",
+          "line": 108
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.328Z",
+        "tests": [
+          {
+            "id": "development",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 6295,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/development.log"
+          },
+          {
+            "id": "motion-view",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 5518,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+          },
+          {
+            "id": "emotion-render",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3644,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-render.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-development.mjs": "c90a24cfb6e40b9334fafeeb968f0cf93c566a95c34718955669f95242f266a2",
+          "debug/verify-emotion-render.mjs": "4ebb022e79ad5ff959bdd556673e49d1f0afd4b5239942f758bdb7e9bcbddb28",
+          "debug/verify-motion-view.mjs": "6d5ec76d3051c06f3708eb5138bd0633ff9c813f47f55e391c67a3301a0f9915",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-026",
+      "title": "水域入口被強制套用繞圈螺旋",
+      "status": "green",
+      "reproduce": "water.rs passage_velocity 以t*2.1的sin/cos移動入口目標，出入時必然繞圈；自由飛行最低水平速度限制會再次放大入口側向動作。",
+      "resolution": "移除時間驅動入口螺旋；開始通過時保存固定對側安全落點，沿同一斜線進出，入口不套用空中隨機側移與最低水平速度注入。保留真實開口、頂板與限速。新增真實561次入水近直線軌跡回歸及雙向入口幾何測試；狹窄井道用直接斜線檢查，空中保留陡升降限制。",
+      "next": "完整回歸後重開城市頁。",
+      "tests": [
+        "passages",
+        "routing",
+        "flight-safety",
+        "motion",
+        "continuity",
+        "water",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "rust-ecology/src/water.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/water.rs",
+          "anchor": "pub fn passage_velocity",
+          "line": 441
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.379Z",
+        "tests": [
+          {
+            "id": "passages",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 6884,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/passages.log"
+          },
+          {
+            "id": "routing",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 406,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/routing.log"
+          },
+          {
+            "id": "flight-safety",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 64436,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/flight-safety.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "continuity",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 26412,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-continuity.mjs": "9e19bb4fdc46dcb747f5da5d2591d689b749867b3cb45aaa0c213525f4048391",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/probe-passages.mjs": "c15273d44bd4b0477a009f7db2c024bdb3982977315f4f103564b3e8360bdb42",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-flight-safety.mjs": "f7ed1351e9208a561e5a6da4ffaf1632d7fdc42c3c3a80d0c2720a8989f7926e",
+          "debug/verify-routing.mjs": "21bb7826ada8689ddabad75388c67dff40285149effb3f9dbc1a8221f341e811",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-ecology/src/water.rs": "a0a8a3c2e48f07d65b93729ccc4e52495fa514f8a180347fd652ffe574f6776d",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-027",
+      "title": "新增喜怒哀獨立展示按鈕",
+      "status": "green",
+      "reproduce": "使用者要求單獨設立喜怒哀的按鈕展示，目前只能等待自然社交情緒。",
+      "resolution": "情緒觀察區新增喜、怒、哀三顆獨立按鈕，開啟可旋轉縮放的模型展示視窗；沿用RustCrowdView實際喜悅黃光、憤怒紅光與膨脹、悲傷藍光與半速動作。視窗內可切換，按關閉或Esc返回；不修改真實生態快照。",
+      "next": "完整回歸後開啟更新城市頁。",
+      "tests": [
+        "emotion-showcase",
+        "emotion-render",
+        "development",
+        "browser"
+      ],
+      "files": [
+        "rust-app.js",
+        "emotion-showcase.js"
+      ],
+      "locations": [
+        {
+          "file": "rust-app.js",
+          "anchor": "mountEmotionShowcase",
+          "line": 15
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.465Z",
+        "tests": [
+          {
+            "id": "emotion-showcase",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 9929,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-showcase.log"
+          },
+          {
+            "id": "emotion-render",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3644,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-render.log"
+          },
+          {
+            "id": "development",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 6295,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/development.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-development.mjs": "c90a24cfb6e40b9334fafeeb968f0cf93c566a95c34718955669f95242f266a2",
+          "debug/verify-emotion-render.mjs": "4ebb022e79ad5ff959bdd556673e49d1f0afd4b5239942f758bdb7e9bcbddb28",
+          "debug/verify-emotion-showcase.mjs": "1f27887eff1e5977ec4a01d60c11ea178a330d66e244da0ae9286dc3d9ce091b",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-028",
+      "title": "飛行綁定食人花範圍且近危險時持續隱形",
+      "reproduce": "320隻城市雙種子各90秒，空中巡遊樣本全部在花區內；seed72有連續17秒隱形。FlightArea::from_flowers用花的位置作硬邊界；cloak依持續danger維持。",
+      "resolution": "改由棲地建築與水域決定巡遊範圍，探索個體主動前往花帶外空域；避讓花口，水域井道保持固定路線；保護3秒且安全1秒後才能重新觸發。完整回歸發現建築碰撞略過已在緩衝區的起點，導致出門後可轉入實體牆，補上朝外或切向離開的限制及整段實體交叉檢查。 高度擴大後另確認安全重置時間須從保護結束後才開始累積，避免連接兩段隱形；空中連續時間採樣離開空中情境時重設。",
+      "tests": [
+        "habitat-moods",
+        "routing",
+        "flight-safety",
+        "space",
+        "water",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm",
+        "debug/probe-habitat-moods.mjs",
+        "verify-rust-space.mjs"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn from_habitat",
+          "line": 90
+        },
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "c.cloak +=",
+          "line": 2724
+        }
+      ],
+      "status": "green",
+      "next": "實作並執行新增紅綠回歸與完整native GPU回歸。",
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.524Z",
+        "tests": [
+          {
+            "id": "habitat-moods",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19241,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/habitat-moods.log"
+          },
+          {
+            "id": "routing",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 406,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/routing.log"
+          },
+          {
+            "id": "flight-safety",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 64436,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/flight-safety.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "water",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19138,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-habitat-moods.mjs": "c7a9ba2f627e0e43172fe3ed75dd636c61a7e4440c9d23bf93c4f149c68158ab",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-flight-safety.mjs": "f7ed1351e9208a561e5a6da4ffaf1632d7fdc42c3c3a80d0c2720a8989f7926e",
+          "debug/verify-habitat-moods.mjs": "c7b7830a4ac59c8b679cde3ab4d90639bc62ae09cf4e26c3e688cb7712f3d952",
+          "debug/verify-routing.mjs": "21bb7826ada8689ddabad75388c67dff40285149effb3f9dbc1a8221f341e811",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "verify-rust-water.mjs": "98d3e8dba88a615d683efbd9b91c0ed9a9ee116144b15eb4b47cacf431ea8d03",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-029",
+      "title": "日常情緒不易看見，增加實際社交機會與持續時間",
+      "reproduce": "使用者報告300多隻仍未看見情緒。320成體90秒基線可見情緒占可見空中巡遊約29–30%，不代表實際年齡組成或所有視角；原邀玩8–20秒一次且僅3m，情緒4–8秒。",
+      "resolution": "縮短邀玩等待、擴大有視線的近距離互動、延長情緒；幼體仍不參加成年社交，但成功吃到食物會喜悅。保留真實原因、族群門檻、生命週期、20%一般狀態及獨立展示隔離。",
+      "tests": [
+        "habitat-moods",
+        "social",
+        "emotion-render",
+        "emotion-showcase",
+        "core",
+        "browser",
+        "juveniles"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "rust-app.js",
+        "wasm/ecology.wasm",
+        "debug/probe-habitat-moods.mjs"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "fn social(",
+          "line": 1654
+        },
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "let duration = 6.",
+          "line": 645
+        }
+      ],
+      "status": "green",
+      "next": "實作並執行新增紅綠回歸與完整native GPU回歸。",
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.622Z",
+        "tests": [
+          {
+            "id": "habitat-moods",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19241,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/habitat-moods.log"
+          },
+          {
+            "id": "social",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 1634,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+          },
+          {
+            "id": "emotion-render",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3644,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-render.log"
+          },
+          {
+            "id": "emotion-showcase",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 9929,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-showcase.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          },
+          {
+            "id": "juveniles",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 10899,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/juveniles.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/probe-habitat-moods.mjs": "c7a9ba2f627e0e43172fe3ed75dd636c61a7e4440c9d23bf93c4f149c68158ab",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-emotion-render.mjs": "4ebb022e79ad5ff959bdd556673e49d1f0afd4b5239942f758bdb7e9bcbddb28",
+          "debug/verify-emotion-showcase.mjs": "1f27887eff1e5977ec4a01d60c11ea178a330d66e244da0ae9286dc3d9ce091b",
+          "debug/verify-habitat-moods.mjs": "c7b7830a4ac59c8b679cde3ab4d90639bc62ae09cf4e26c3e688cb7712f3d952",
+          "debug/verify-juveniles.mjs": "3a88fbe7941ee00a26df70a26244250379766982e9ad23b276bb376bc2ab3d8e",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "verify-rust-social.mjs": "b3e52c00fe6d7f0db9f583797d6943e78c4ff627207fb2ccf0c83190ae0e3897",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-030",
+      "title": "巡遊目標高度偏低，缺少中高空活動",
+      "reproduce": "FlightArea::target探索型7–22m、中距5–16m、水域型3.5–8m；都市建築可達40多m，目標不足以形成高空巡遊。",
+      "resolution": "探索型配置穩定中高空偏好，中距型使用中空，水域型保留較低偏好；高度變化繼續使用原限坡/限速/避障。",
+      "tests": [
+        "altitude-start",
+        "flight-safety",
+        "habitat-moods",
+        "space",
+        "motion",
+        "browser"
+      ],
+      "files": [
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-ecology/src/lib.rs",
+          "anchor": "let y = if c.kind == 0",
+          "line": 136
+        }
+      ],
+      "status": "green",
+      "next": "新增實際按鈕與飛行高度回歸，修正後完整驗證。",
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.683Z",
+        "tests": [
+          {
+            "id": "altitude-start",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 13513,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/altitude-start.log"
+          },
+          {
+            "id": "flight-safety",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 64436,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/flight-safety.log"
+          },
+          {
+            "id": "habitat-moods",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 19241,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/habitat-moods.log"
+          },
+          {
+            "id": "space",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 12332,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+          },
+          {
+            "id": "motion",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 24491,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "debug/probe-habitat-moods.mjs": "c7a9ba2f627e0e43172fe3ed75dd636c61a7e4440c9d23bf93c4f149c68158ab",
+          "debug/probe-motion.mjs": "5546c860a0d9ebc0095f8da3a79f75b3c8ce8ecae79e8db9d34092e36b1caf57",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-altitude-start.mjs": "25def7df9db681881013bfc4b1c5fc48c83603e2fcc567e8c12f3b8c1e52a385",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-flight-safety.mjs": "f7ed1351e9208a561e5a6da4ffaf1632d7fdc42c3c3a80d0c2720a8989f7926e",
+          "debug/verify-habitat-moods.mjs": "c7b7830a4ac59c8b679cde3ab4d90639bc62ae09cf4e26c3e688cb7712f3d952",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "verify-rust-space.mjs": "fc6b541b55c2dccb9be6cf39b81b817947202743a8d669271bb4d2157f1d75df",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-031",
+      "title": "缺少一鍵從300隻生物開始模擬",
+      "reproduce": "產品只有從單隻重啟；現有benchmarkPopulation是開發工具且會暫停，沒有可直接使用的300隻開始按鈕。",
+      "resolution": "加入可見的從300隻開始模擬按鈕，清除舊群體與時鐘，建立300隻成體於無碰撞低中高空、立即持續模擬；重複按不累加，保留正常單隻重啟。",
+      "tests": [
+        "altitude-start",
+        "browser",
+        "core"
+      ],
+      "files": [
+        "rust-app.js",
+        "rust-ecology/src/lib.rs",
+        "wasm/ecology.wasm"
+      ],
+      "locations": [
+        {
+          "file": "rust-app.js",
+          "anchor": "startPopulation300",
+          "line": 43
+        }
+      ],
+      "status": "green",
+      "next": "新增實際按鈕與飛行高度回歸，修正後完整驗證。",
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.767Z",
+        "tests": [
+          {
+            "id": "altitude-start",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 13513,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/altitude-start.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          },
+          {
+            "id": "core",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3103,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-altitude-start.mjs": "25def7df9db681881013bfc4b1c5fc48c83603e2fcc567e8c12f3b8c1e52a385",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-ecology/src/lib.rs": "1a8600ca565c7e75262c9c747d5ad21439c5a57dc962f1951f8f0aa9eadb539a",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "verify-rust-core.mjs": "181a5c478e136f1e21180b1495648bd116f03a935f03ef26e6f9bea3a7e998fc",
+          "wasm/ecology.wasm": "c3a09068f7ca58f354e12edee8b11c116bd153d8effe0749c55c84bd885fa605",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-032",
+      "title": "300隻實景幀時間過長，造成移動看似抖動與卡頓",
+      "reproduce": "使用者報告瘋狂抖動/極度卡頓。native GPU 300隻15秒：畫面平均36ms、p95約63ms、最長526ms；Rust步進平均4ms，raw反向8/67846，未見大量座標翻轉。原插值直接追最新快照，延遲波動會吃光歷史。",
+      "resolution": "實測排除大量座標反轉；原插值亦通過55ms抵達波動的連續移動測試，因此不改插值。以遠景細分、遠處卵折射及配置重用降低主要繪圖負擔，保留新節奏回歸。",
+      "tests": [
+        "frame-pacing",
+        "presentation",
+        "continuity",
+        "altitude-start",
+        "browser"
+      ],
+      "files": [
+        "flower-meadow.js",
+        "rust-environment-view.js",
+        "rust-app.js",
+        "actor-presentation.js"
+      ],
+      "locations": [
+        {
+          "file": "actor-presentation.js",
+          "anchor": "sample(now",
+          "line": 43
+        }
+      ],
+      "status": "green",
+      "next": "先紅燈快照節奏測試，再實作、量測與完整回歸。",
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.853Z",
+        "tests": [
+          {
+            "id": "frame-pacing",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 131,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/frame-pacing.log"
+          },
+          {
+            "id": "presentation",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 72,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/presentation.log"
+          },
+          {
+            "id": "continuity",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 26412,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+          },
+          {
+            "id": "altitude-start",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 13513,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/altitude-start.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/probe-continuity.mjs": "9e19bb4fdc46dcb747f5da5d2591d689b749867b3cb45aaa0c213525f4048391",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-altitude-start.mjs": "25def7df9db681881013bfc4b1c5fc48c83603e2fcc567e8c12f3b8c1e52a385",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-frame-pacing.mjs": "df4bfc231e089d1789f0ab3c689d33e8f01590d7e8f91b16fec9525124bcf8ab",
+          "debug/verify-presentation.mjs": "4b22768194f0ce5b6be4f1aef6a0ce9d0f5698b3f1456ffbbb5e7246240dce36",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-033",
+      "title": "都市全景仍繪製數百萬近看花叢細節造成繪圖負擔",
+      "reproduce": "原300隻全景13.58M triangles /719 calls；唯讀隔離陰影/折射約7.03M /365 calls。場景盤點：花瓣2.73M、花葉1.11M，另樹葉1.10M，遠景仍使用完整幾何。",
+      "resolution": "遠景花叢降低細分，近看恢復原幾何；全部株數/位置/矩陣/動態屬性/材質保留，遲滯避免切換抖動。重用花瓣矩陣，空批次不繪圖，遠處卵關閉不可見細節的昂貴折射、近看恢復。原生GPU量測平均幀間隔36.1ms降21.8ms，但首次仍可見約0.65s尖峰，不保證恆定60FPS。",
+      "tests": [
+        "render-detail",
+        "frame-pacing",
+        "motion-view",
+        "emotion-render",
+        "browser"
+      ],
+      "files": [
+        "flower-meadow.js",
+        "rust-app.js",
+        "rust-environment-view.js"
+      ],
+      "locations": [
+        {
+          "file": "flower-meadow.js",
+          "anchor": "function batch",
+          "line": 89
+        }
+      ],
+      "status": "green",
+      "next": "先紅燈快照節奏測試，再實作、量測與完整回歸。",
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:27.933Z",
+        "tests": [
+          {
+            "id": "render-detail",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 959,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/render-detail.log"
+          },
+          {
+            "id": "frame-pacing",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 131,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/frame-pacing.log"
+          },
+          {
+            "id": "motion-view",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 5518,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+          },
+          {
+            "id": "emotion-render",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 3644,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-render.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-emotion-render.mjs": "4ebb022e79ad5ff959bdd556673e49d1f0afd4b5239942f758bdb7e9bcbddb28",
+          "debug/verify-frame-pacing.mjs": "df4bfc231e089d1789f0ab3c689d33e8f01590d7e8f91b16fec9525124bcf8ab",
+          "debug/verify-motion-view.mjs": "6d5ec76d3051c06f3708eb5138bd0633ff9c813f47f55e391c67a3301a0f9915",
+          "debug/verify-render-detail.mjs": "5f58e5f1cdee8c8807e50da0c6fa2dd9101e9bfcfdafa08ca2a31691534f86d0",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "emotion-showcase.js": "98518244fdc5ae91c42c178c30deb64dbb3555ab8f9848af1e2eee87d37813a6",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "pooled-lights.js": "fb674ad56297dd4b12e0efd5b8d94f4cfe69331c4302a3310ea8488f267f94dc",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-app.js": "d563630a0fef971f79a6d7e215e55be6256f11ab2ab88d40322f6e26380942c0",
+          "rust-client.js": "320f67e32737c3e648a3fbe3be2f0d7054ad240ea31807f192fe1b11baf80dd8",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "seasons.js": "b60042256d475b2c7e6a5d173d5e9750070b35feb89ed71219a88f989a9874a9",
+          "water-network-ui.js": "77d3aec043267d02f5fc7ffa43631e02b29158765dd8dd4c5b8dc28974c4377e",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-034",
+      "title": "身體朝向瞬間翻轉與反覆擺動，位移/FPS測試漏掉旋轉抖動",
+      "status": "green",
+      "reproduce": "使用者最新Videos/螢幕錄製內容/螢幕錄製 2026-11-05 191633.mp4（4秒、1574x910）。原逐幀seek會取到過期影格，已改正常播放VideoFrameCallback並以RGB比對確認動作。300隻雙種子240秒raw各有數千次每50ms逾1.2rad轉向，包括出生方向初始化；舊測試只看位移，沒有限制顯示角速度/角加速度。",
+      "resolution": "顯示層以穩定ID保存朝向與角速度，限制角速度/角加速度、阻尼平滑短時交替轉向；位置/碰撞/生態仍讀原路徑。驗證初生、暫停、ID重排、重啟、詳細/批次模型一致，不把FPS提升冒充消除旋轉抖動。",
+      "next": "保留角速度/角加速度及多季節回歸；有新錄影時依實際畫面重現，不把測試範圍說成所有硬體永不掉幀。",
+      "tests": [
+        "rotation-cohort",
+        "orientation",
+        "frame-pacing",
+        "presentation",
+        "motion-view",
+        "development",
+        "browser"
+      ],
+      "files": [
+        "actor-presentation.js",
+        "rust-crowd-view.js",
+        "debug/probe-orientation.mjs"
+      ],
+      "locations": [
+        {
+          "file": "actor-presentation.js",
+          "anchor": "sample(now",
+          "line": 43
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:28.014Z",
+        "tests": [
+          {
+            "id": "rotation-cohort",
+            "status": "passed",
+            "code": 0,
+            "ms": 61646,
+            "log": "debug/runs/2026-11-19T08-08-24-309Z-retry-rotation-cohort/rotation-cohort.log"
+          },
+          {
+            "id": "orientation",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 135,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/orientation.log"
+          },
+          {
+            "id": "frame-pacing",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 131,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/frame-pacing.log"
+          },
+          {
+            "id": "presentation",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 72,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/presentation.log"
+          },
+          {
+            "id": "motion-view",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 5518,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+          },
+          {
+            "id": "development",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 6295,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/development.log"
+          },
+          {
+            "id": "browser",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 16699,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+          }
+        ],
+        "hashes": {
+          "actor-presentation.js": "c014575785e1c2d9522fc3ab95f11e0e4c8d3e71495e81b28e393016a874c171",
+          "city-rooms.js": "38582d897db77354a60b05f1871a23c916c64e4989378e8f70f63ad89d8d99f0",
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/probe-orientation.mjs": "8c7f050b4816b7aacb3fe3b45396a3621b065b681cde1572992f14eef0707b73",
+          "debug/tracker.mjs": "eb82d5466cbb972b5f80403c4b28e4e920126b448589654e0d86b23b78d03794",
+          "debug/verify-browser.mjs": "947a572f4c826d25087fd8d4cf84803c2c68937e5b61701a427282d441993a83",
+          "debug/verify-development.mjs": "c90a24cfb6e40b9334fafeeb968f0cf93c566a95c34718955669f95242f266a2",
+          "debug/verify-frame-pacing.mjs": "df4bfc231e089d1789f0ab3c689d33e8f01590d7e8f91b16fec9525124bcf8ab",
+          "debug/verify-motion-view.mjs": "6d5ec76d3051c06f3708eb5138bd0633ff9c813f47f55e391c67a3301a0f9915",
+          "debug/verify-orientation.mjs": "0868901078265a7df9a75af34a8bc535a58a3d84fc30b279069f9e5a0a8afc2c",
+          "debug/verify-presentation.mjs": "4b22768194f0ce5b6be4f1aef6a0ce9d0f5698b3f1456ffbbb5e7246240dce36",
+          "debug/verify-rotation-cohort.mjs": "477a91dd5bf105b3911bd98b0ede96529d3a69fa411036e569201c33c49fd525",
+          "ecology.js": "75e01389dff578497e8de639de3c3b08ca5594b152004c53e569be5bb745a714",
+          "flower-animation.js": "6eeeff4c9daf4f331240f5747a3c8df29059d27e64b85e57030dfc6717ab6582",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "habitat.js": "583ba8d4938cd1d59332fcc3924ca5d3d8629ec43e0ca35cdd3179d126510621",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "railway-water.js": "65972bc30c691ea6f308981c3a87fe0cf373f7e78e5287ca164c86fd6687a693",
+          "rust-configuration.js": "4fec6d0f862d8c83c7597795df8b4e8f4844aba437435e506e7397a1589b1ff5",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-engine.js": "6454ee2f387ba640e50cd828de98b794ebfe9cb522030bb66e2129d7f2ba4a83",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-035",
+      "title": "獨立相遇島與六種候選生物互動展示",
+      "status": "green",
+      "reproduce": "使用者要求另建環境展示可互動及防禦的其他生物",
+      "resolution": "新增獨立相遇島、六種模型、四種指令及物種回應；原型不修改真實生態",
+      "next": "驗證並由使用者挑選物種與後續規則",
+      "tests": [
+        "encounter"
+      ],
+      "files": [
+        "encounter.html",
+        "encounter.js"
+      ],
+      "locations": [
+        {
+          "anchor": "const species =",
+          "file": "encounter.js",
+          "line": 7
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:28.058Z",
+        "tests": [
+          {
+            "id": "encounter",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 127869,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/encounter.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/verify-encounter.mjs": "57169846f516e56c151d637ab47cf5c211bfdaa576517aabecfce49de4bbc184",
+          "encounter-behavior.js": "e48620cc50e685d005e9f694bc163cbb4b79e6eafcd92a0612d5dd6a3b708b6a",
+          "encounter-scan.js": "d6665ddcd7a19a2eec8840da1be2e087564a6e4b80f50cb1d669a7b0b5a0f97f",
+          "encounter.html": "bb63eb0d5434f81a0805afe8d704538a27f25e9fcd337b3198de3332d9001f69",
+          "encounter.js": "c002d2b211654b92737bc009f4cb57e243bcd7ac238aa3a93facb9c3355fedb8",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-036",
+      "title": "首次相遇繞行一圈並吐霧探測物種大小",
+      "status": "green",
+      "reproduce": "選擇相遇島訪客，現有璃泡獸只停在中央，沒有環繞探測或尺寸感知",
+      "resolution": "選擇物種後安全接近並完成一次360度環繞，朝模型吐霧；由多方向幾何命中點估計寬高深，支援暫停、取消與重新探測",
+      "next": "完整回歸與視覺驗收，保留原型範圍；正式Rust生態整合另議",
+      "tests": [
+        "encounter"
+      ],
+      "files": [
+        "encounter.js",
+        "encounter.html",
+        "encounter-scan.js"
+      ],
+      "locations": [
+        {
+          "anchor": "function selectSpecies",
+          "file": "encounter.js",
+          "line": 409
+        },
+        {
+          "anchor": "export class EncounterScan",
+          "file": "encounter-scan.js",
+          "line": 4
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:28.095Z",
+        "tests": [
+          {
+            "id": "encounter",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 127869,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/encounter.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/verify-encounter.mjs": "57169846f516e56c151d637ab47cf5c211bfdaa576517aabecfce49de4bbc184",
+          "encounter-behavior.js": "e48620cc50e685d005e9f694bc163cbb4b79e6eafcd92a0612d5dd6a3b708b6a",
+          "encounter-scan.js": "d6665ddcd7a19a2eec8840da1be2e087564a6e4b80f50cb1d669a7b0b5a0f97f",
+          "encounter.html": "bb63eb0d5434f81a0805afe8d704538a27f25e9fcd337b3198de3332d9001f69",
+          "encounter.js": "c002d2b211654b92737bc009f4cb57e243bcd7ac238aa3a93facb9c3355fedb8",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-037",
+      "title": "異種性格、自動邀玩與攻擊當下隱形",
+      "status": "green",
+      "reproduce": "相遇島目前只有手動預設回應，探測後不會自動邀玩，遭攻擊也沒有立即隱形",
+      "resolution": "六種性格控制邀玩接受/婉拒與等待；探測後和平自動邀玩，攻擊當下中止探測/遊戲並隱形撤離，至少3秒且安全距離4.5公尺後現身；支援意圖覆寫、暫停與重設",
+      "next": "完成最終回歸與視覺檢查；正式Rust城市整合另議",
+      "tests": [
+        "encounter"
+      ],
+      "files": [
+        "encounter.js",
+        "encounter.html",
+        "encounter-behavior.js"
+      ],
+      "locations": [
+        {
+          "anchor": "function reactToAttack",
+          "file": "encounter.js",
+          "line": 363
+        },
+        {
+          "anchor": "export class EncounterBehavior",
+          "file": "encounter-behavior.js",
+          "line": 57
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:28.142Z",
+        "tests": [
+          {
+            "id": "encounter",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 127869,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/encounter.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/verify-encounter.mjs": "57169846f516e56c151d637ab47cf5c211bfdaa576517aabecfce49de4bbc184",
+          "encounter-behavior.js": "e48620cc50e685d005e9f694bc163cbb4b79e6eafcd92a0612d5dd6a3b708b6a",
+          "encounter-scan.js": "d6665ddcd7a19a2eec8840da1be2e087564a6e4b80f50cb1d669a7b0b5a0f97f",
+          "encounter.html": "bb63eb0d5434f81a0805afe8d704538a27f25e9fcd337b3198de3332d9001f69",
+          "encounter.js": "c002d2b211654b92737bc009f4cb57e243bcd7ac238aa3a93facb9c3355fedb8",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-038",
+      "title": "自然攻擊物種不明顯：補主動獵手與可見突進",
+      "status": "green",
+      "reproduce": "自然獵手必須等完整探測後才攻擊，原前撲只是目標25%插值且0.6秒撤回，缺少明顯攻擊動作；使用者觀察不到攻擊物種",
+      "resolution": "新增赤棘螳自然1.8秒、暮影獵手3秒主動攻擊；可見蓄勢/突進/落空搜尋，固定最後可見位置，不追蹤隱形者；明確觀察按鈕與直達入口",
+      "next": "完整回歸、實際突進與直達入口驗證",
+      "tests": [
+        "encounter"
+      ],
+      "files": [
+        "encounter.js",
+        "encounter-behavior.js",
+        "encounter.html"
+      ],
+      "locations": [
+        {
+          "anchor": "function reactToAttack",
+          "file": "encounter.js",
+          "line": 363
+        },
+        {
+          "anchor": "step(dt, distance)",
+          "file": "encounter-behavior.js",
+          "line": 97
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:28.195Z",
+        "tests": [
+          {
+            "id": "encounter",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 127869,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/encounter.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/verify-encounter.mjs": "57169846f516e56c151d637ab47cf5c211bfdaa576517aabecfce49de4bbc184",
+          "encounter-behavior.js": "e48620cc50e685d005e9f694bc163cbb4b79e6eafcd92a0612d5dd6a3b708b6a",
+          "encounter-scan.js": "d6665ddcd7a19a2eec8840da1be2e087564a6e4b80f50cb1d669a7b0b5a0f97f",
+          "encounter.html": "bb63eb0d5434f81a0805afe8d704538a27f25e9fcd337b3198de3332d9001f69",
+          "encounter.js": "c002d2b211654b92737bc009f4cb57e243bcd7ac238aa3a93facb9c3355fedb8",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    },
+    {
+      "id": "ECO-039",
+      "title": "避攻隱形改為肉眼可見的快速漸隱",
+      "status": "green",
+      "reproduce": "先前攻擊事件直接將cloak設1並隱藏root/batch，使璃泡獸一瞬間消失，使用者要求快速但明顯漸隱",
+      "resolution": "攻擊時立刻開始0.65秒smoothstep漸隱並撤離；全身材質含眼睛核心同步淡出、不縮小，完成才hidden，保持同一精細模型避免撤離中LOD切換；完全隱形3秒且距離4.5公尺後現身",
+      "next": "完成最終完整回歸與漸隱視覺驗收",
+      "tests": [
+        "encounter"
+      ],
+      "files": [
+        "encounter.js",
+        "encounter-behavior.js"
+      ],
+      "locations": [
+        {
+          "anchor": "function renderPlayer",
+          "file": "encounter.js",
+          "line": 307
+        },
+        {
+          "anchor": "export const cloakFadeSeconds",
+          "file": "encounter-behavior.js",
+          "line": 1
+        }
+      ],
+      "evidence": {
+        "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+        "verifiedAt": "2026-11-19T08:09:28.235Z",
+        "tests": [
+          {
+            "id": "encounter",
+            "status": "passed",
+            "code": 0,
+            "signal": null,
+            "ms": 127869,
+            "log": "debug/runs/2026-11-18T15-37-49-160Z/encounter.log"
+          }
+        ],
+        "hashes": {
+          "crowd-water.js": "507eed4445d2861b69667b95fa9ea22f894ef7759db57751b28e0c5896591260",
+          "debug/verify-encounter.mjs": "57169846f516e56c151d637ab47cf5c211bfdaa576517aabecfce49de4bbc184",
+          "encounter-behavior.js": "e48620cc50e685d005e9f694bc163cbb4b79e6eafcd92a0612d5dd6a3b708b6a",
+          "encounter-scan.js": "d6665ddcd7a19a2eec8840da1be2e087564a6e4b80f50cb1d669a7b0b5a0f97f",
+          "encounter.js": "c002d2b211654b92737bc009f4cb57e243bcd7ac238aa3a93facb9c3355fedb8",
+          "flower-meadow.js": "2ac717d316aa69ad71d8e69218f859acd9d7839171b4b4b51f77d187c844dcec",
+          "flower-sway.js": "9341f5113345563140cd5e6b3e673ea9aa7cdc5fd4877915c8647e06c8c2f091",
+          "glass-bubble.js": "ce6d921e2d0d15200c6379e4ec7b1298a451163eb783a796b9996e5009943db8",
+          "gpu-water.js": "92589fdf2def2902b1af65ae88ed3bfa7836a99b17f9052161ae895bffc0f1fa",
+          "individual-motion.js": "70347d1462d3ae4a47da5bd1de801d2ed02109a871c20ca609101d1fb789d08b",
+          "juvenile-development.js": "9c5c06168bd90732ca209b4ece36cb5891f2f55b0edea2b682fef5e7eec668f6",
+          "package-lock.json": "f5288754c70876c89f672264da292f7bd82a2a14029dc0633dc4306362cafbba",
+          "rust-crowd-view.js": "0290544cdbb9fc799753d089ab873e92a71fdce0383dbb25c695dc21e0de6bd4",
+          "rust-environment-view.js": "ac88537dd6f43ee1ab84c87dd619055f2aa51d48643928c90e6f53d57af0134c",
+          "water-network.js": "4c606c653dd28aec8dfd4bae0c0cde48692a2c8d29d8af5dee403ddf547c7ac6"
+        }
+      },
+      "stale": false,
+      "statusLabel": "🟢 已修正且驗證通過"
+    }
+  ]
+}

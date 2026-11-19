@@ -1,0 +1,1 @@
+﻿import {loadIssues,atomic} from './tracker.mjs';const j=await loadIssues();const i=j.issues.find(i=>i.id==='ECO-018');i.resolution+='；2026-10-29 展示模式案例先切夏季，避免 reset 產生的春季待產任務在暫停且僅步進0.05秒時正確覆蓋手動模式；保留自然繁殖水域回歸與逾時狀態診斷。';await atomic('debug/issues.json',JSON.stringify(j,null,2)+'\n');

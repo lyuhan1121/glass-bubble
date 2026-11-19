@@ -1,0 +1,1 @@
+﻿import {loadIssues,atomic} from './tracker.mjs';const j=await loadIssues();j.issues.find(i=>i.id==='ECO-021').resolution='移除原地升高備援；使用可見的斜向繞行點、個別連續彎飛、入口向心弧線、場邊反向與掃掠檢查的斜向碰撞回退。建築安全邊界加大，保護展開的雙鰭。以雙種子1000隻合計80秒逐步驗證非垂直與建築安全，並提高既有曲線飛行比例門檻。';await atomic('debug/issues.json',JSON.stringify(j,null,2)+'\n');

@@ -1,0 +1,3 @@
+import * as T from 'three';
+// Object3D.clone serializes userData, so Box3 and Vector3 lose their prototypes.
+export function sensingBounds(body){const stored=body.userData.sensingBounds;if(stored?.isBox3&&typeof stored.clone==='function')return stored;if(stored?.min&&stored?.max){const values=[...(Array.isArray(stored.min)?stored.min:[stored.min.x,stored.min.y,stored.min.z]),...(Array.isArray(stored.max)?stored.max:[stored.max.x,stored.max.y,stored.max.z])];if(values.every(Number.isFinite)){const restored=new T.Box3(new T.Vector3(...values.slice(0,3)),new T.Vector3(...values.slice(3)));body.userData.sensingBounds=restored;return restored;}}if(!body.geometry.boundingBox)body.geometry.computeBoundingBox();return body.geometry.boundingBox;}

@@ -1,0 +1,10 @@
+import * as T from 'three';
+import assert from 'node:assert/strict';
+import {LifeCycle} from './life-cycle.js';
+import {createCreature,animateBubble} from './glass-bubble.js';
+import {createEcology} from './ecology.js';
+import {NaturalMotion} from './motion.js';
+import {CITY} from './habitat.js';
+import {Survival} from './simulation.js';
+const life=new LifeCycle(20),model=createCreature(),ecology=createEcology(new T.Group()),motion=new NaturalMotion(1,CITY),sim=new Survival();assert.equal(life.speed,1.2);life.setAge(40);assert.equal(life.speed,1.2);assert.equal(life.whitening,0);life.setAge(50);assert.ok(life.speed<1.2);assert.equal(life.whitening,.5);animateBubble(model,motion,.05,'fly',{});life.apply(model,{ecology});const pale=model.body.material.color.clone();life.setAge(20);animateBubble(model,motion,.05,'fly',{});life.apply(model,{ecology});assert.ok(pale.r>model.body.material.color.r);
+life.setAge(60);motion.position.set(4,8,5);let wasUnderwater=false;for(let i=0;i<3000&&life.state!=='dead';i++){motion.speedMultiplier=life.speed;if(life.state==='returning')motion.update(.05,'dive',3,[],sim);life.observe(motion.position,.05,ecology);if(life.state==='dissolving'){wasUnderwater=true;assert.ok(motion.position.y<0);}animateBubble(model,motion,.05,'dive',{});life.apply(model,{ecology});}assert.ok(wasUnderwater);assert.equal(life.state,'dead');assert.equal(model.root.visible,false);assert.ok(ecology.stats.nutrients>23);assert.ok(ecology.foods.some(f=>f.growthBoost>0));assert.equal(life.age,60);console.log(JSON.stringify({prime20to40:true,slowsAfter40:true,whitening:true,returnsToWater:true,decomposes:true,nutrients:ecology.stats.nutrients,planktonGrowth:true}));

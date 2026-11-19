@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>璃泡獸 · 相遇島</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #091d29;
+        color: #e8f6ef;
+        font-family: system-ui, 'Microsoft JhengHei', sans-serif;
+      }
+      #stage {
+        position: fixed;
+        inset: 0 350px 0 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      header {
+        position: fixed;
+        top: 26px;
+        left: 30px;
+        pointer-events: none;
+      }
+      header small {
+        color: #a7dcc5;
+        letter-spacing: 3px;
+      }
+      h1 {
+        font-size: 32px;
+        margin: 6px 0;
+      }
+      header p {
+        color: #b3c9c7;
+        font-size: 13px;
+      }
+      aside {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 350px;
+        padding: 25px;
+        background: #102b36ee;
+        border-left: 1px solid #395461;
+        overflow: auto;
+      }
+      h2 {
+        font-size: 23px;
+        margin: 12px 0;
+      }
+      h3 {
+        font-size: 14px;
+        color: #a9d5c4;
+        margin: 20px 0 9px;
+      }
+      p {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #c0d3d5;
+      }
+      button,
+      select,
+      a {
+        font: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+        color: #d9ece8;
+        background: #193d48;
+        border: 1px solid #41616b;
+        padding: 11px;
+        border-radius: 10px;
+        text-align: left;
+      }
+      button:hover {
+        background: #28555c;
+      }
+      #predator {
+        color: #ffe5d4;
+        background: #693b35;
+        border-color: #ca8067;
+      }
+      button[aria-pressed='true'] {
+        background: #b4e8c7;
+        color: #102c32;
+        border-color: #b4e8c7;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      button small {
+        display: block;
+        font-size: 11px;
+        opacity: 0.75;
+        margin-top: 4px;
+      }
+      .wide {
+        width: 100%;
+        margin-top: 8px;
+      }
+      .tag {
+        display: inline-block;
+        border: 1px solid #50706a;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        color: #b5e3c9;
+      }
+      #response {
+        min-height: 90px;
+        border-left: 3px solid #bbe9ca;
+        padding: 8px 12px;
+        background: #173741;
+      }
+      #log {
+        padding-left: 20px;
+        font-size: 12px;
+        color: #a9c7c7;
+        line-height: 1.7;
+      }
+      footer {
+        position: fixed;
+        bottom: 22px;
+        left: 30px;
+        font-size: 12px;
+        color: #bbd1d0;
+        pointer-events: none;
+      }
+      a {
+        color: #b9e6cd;
+        font-size: 13px;
+      }
+      #error {
+        color: #ffc0af;
+      }
+      @media (max-width: 760px) {
+        #stage {
+          position: relative;
+          inset: auto;
+          height: 54dvh;
+        }
+        header {
+          position: absolute;
+          top: 14px;
+          left: 16px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        header p {
+          max-width: 220px;
+        }
+        aside {
+          position: relative;
+          width: 100%;
+          padding: 18px;
+          border-left: 0;
+        }
+        footer {
+          position: absolute;
+          top: 49dvh;
+          bottom: auto;
+          left: 16px;
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="stage" aria-label="相遇島三維場景"></main>
+    <header>
+      <small>GLASS BUBBLE / ENCOUNTERS</small>
+      <h1>相遇島</h1>
+      <p>七種陌生生命，有的願意玩耍，有的會主動襲擊。</p>
+    </header>
+    <aside>
+      <span class="tag">獨立互動原型 · 候選物種</span>
+      <h2>誰會成為你的鄰居？</h2>
+      <p>中央是你的璃泡獸。選一位訪客，再嘗試互動。反應是預設的性格示範，供我們討論未來規則。</p>
+      <div id="species" class="grid" aria-label="選擇其他生物"></div>
+      <button id="predator" class="wide">觀察主動攻擊：赤棘螳</button>
+      <button id="overview" class="wide" aria-pressed="true">觀看所有生物</button>
+      <h2 id="name">七種可能的相遇</h2>
+      <p id="description">
+        濕地、草坡與岩脊各有不同的訪客。拖曳旋轉，滾輪縮放；選擇生物可拉近觀察。
+      </p>
+      <h3>你的試探與防禦</h3>
+      <div id="actions" class="grid"></div>
+      <label for="intent">對方目前意圖</label>
+      <select id="intent" class="wide" disabled>
+        <option value="natural">依性格自然反應</option>
+        <option value="peaceful">沒有攻擊意圖</option>
+        <option value="attack">嘗試攻擊</option>
+      </select>
+      <p id="behaviorStatus" role="status">先觀察，再邀玩；遭攻擊立即隱形。</p>
+      <p id="scanStatus" role="status">選擇訪客後，璃泡獸會先繞行一圈，吐霧感知體型。</p>
+      <p id="response" role="status" aria-live="polite">先選擇一位訪客，看看牠如何回應你。</p>
+      <div class="grid">
+        <button id="reset">重新相遇</button
+        ><button id="pause" aria-pressed="false">暫停動作</button>
+      </div>
+      <h3>相遇紀錄</h3>
+      <ol id="log"></ol>
+      <p id="error" role="alert"></p>
+      <a href="./rust-preview.html?view=city" target="_blank" rel="noopener"
+        >開啟原本的城市生態圈 ↗</a
+      >
+    </aside>
+    <footer>拖曳旋轉 · 滾輪縮放 · 七種候選生物均可單獨觀察</footer>
+    <script type="module" src="./encounter.js"></script>
+  </body>
+</html>
