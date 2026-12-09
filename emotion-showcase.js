@@ -8,7 +8,8 @@ const moods = [
   { id: 3, label: '哀', title: '悲傷 · 藍光', description: '傷心時漸亮藍光，動作放慢。', color: '#83b7ff' },
 ];
 
-export function mountEmotionShowcase(panel) {
+export function mountEmotionShowcase(panel, { onInflate = () => {} } = {}) {
+  let inflationPending = false;
   const style = document.createElement('style');
   style.textContent = `
     .emotionShowcaseButtons{grid-template-columns:repeat(3,1fr);margin:12px 0}
@@ -85,12 +86,17 @@ export function mountEmotionShowcase(panel) {
     modelTime += dt * (active === 3 ? 0.5 : 1);
     data[2] = Math.sin(modelTime * 1.3) * 0.045;
     data[11] = active; data[12] = Math.min(1, (now - started) / 900);
+    if (inflationPending && data[12] >= 0.08) {
+      inflationPending = false;
+      onInflate();
+    }
     crowd.update(data, camera, modelTime, 1);
     controls.update(); renderer.render(scene, camera);
     frameId = requestAnimationFrame(frame);
   }
   function show(id) {
     active = id;
+    inflationPending = id === 2;
     const mood = moods.find(m => m.id === id);
     dialog.dataset.mood = id;
     dialog.querySelector('h2').textContent = mood.title;

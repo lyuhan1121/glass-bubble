@@ -2,7 +2,8 @@ import * as Three from 'three';
 
 // A single encounter scan. Dimensions are estimated from mist-ray surface hits.
 export class EncounterScan {
-  constructor(scene) {
+  constructor(scene, { prominent = false } = {}) {
+    this.prominent = prominent;
     this.cloud = new Three.Group();
     scene.add(this.cloud);
     const canvas = document.createElement('canvas');
@@ -17,7 +18,7 @@ export class EncounterScan {
     const map = new Three.CanvasTexture(canvas);
     this.puffs = Array.from({ length: 160 }, () => {
       const sprite = new Three.Sprite(
-        new Three.SpriteMaterial({ map, transparent: true, depthWrite: false }),
+        new Three.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: !prominent }),
       );
       sprite.visible = false;
       this.cloud.add(sprite);
@@ -38,17 +39,14 @@ export class EncounterScan {
     this.measured = new Three.Box3();
     this.result = null;
     this.puffs.forEach((puff) => {
-      puff.age = 2;
+      puff.age = Infinity;
       puff.sprite.visible = false;
     });
   }
 
   start(target, player) {
     this.cancel();
-    this.target = target;
-    target.updateWorldMatrix(true, true);
-    this.bounds = new Three.Box3().setFromObject(target);
-    this.center = this.bounds.getCenter(new Three.Vector3());
+    this.aimAt(target);
     const size = this.bounds.getSize(new Three.Vector3());
     this.radius = Math.hypot(size.x, size.z) / 2 + 1.7;
     this.startAngle = Math.atan2(player.z - this.center.z, player.x - this.center.x);
@@ -60,19 +58,33 @@ export class EncounterScan {
     this.phase = 'approach';
   }
 
+  spray(target, player) {
+    this.aimAt(target);
+    this.sample(player);
+  }
+
+  aimAt(target) {
+    this.target = target;
+    target.updateWorldMatrix(true, true);
+    this.bounds = new Three.Box3().setFromObject(target);
+    this.center = this.bounds.getCenter(new Three.Vector3());
+  }
+
   get isActive() {
     return this.phase === 'approach' || this.phase === 'orbit';
   }
 
   step(dt, player) {
+    const lifetime = this.prominent ? 2.8 : 1.8;
     this.puffs.forEach((puff) => {
       puff.age += dt;
-      puff.sprite.visible = puff.age < 1.8;
+      puff.sprite.visible = puff.age < lifetime;
       if (!puff.sprite.visible) return;
       puff.sprite.position.lerpVectors(puff.start, puff.end, Math.min(1, puff.age / 0.7));
       puff.sprite.position.y += Math.max(0, puff.age - 0.7) * 0.18;
-      puff.sprite.scale.setScalar(0.13 + puff.age * 0.48);
-      puff.sprite.material.opacity = Math.min(1, puff.age * 8) * (1 - puff.age / 1.8) * 0.6;
+      puff.sprite.scale.setScalar(this.prominent ? 0.42 + puff.age * 0.88 : 0.13 + puff.age * 0.48);
+      puff.sprite.material.opacity =
+        Math.min(1, puff.age * 8) * (1 - puff.age / lifetime) * (this.prominent ? 0.95 : 0.6);
     });
     if (!this.isActive) return;
     if (this.phase === 'approach') {
@@ -119,7 +131,7 @@ export class EncounterScan {
           this.hitCount++;
         }
         // Keep the visible spray sparse; all rays still contribute to sensing.
-        if (column !== 0) continue;
+        if (column !== 0 && !this.prominent) continue;
         const puff = this.puffs[this.cursor++ % this.puffs.length];
         puff.age = 0;
         puff.start.copy(mouth);

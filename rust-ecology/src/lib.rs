@@ -2,7 +2,9 @@
 //! The browser worker owns this world. The main thread only presents snapshots.
 use std::cell::RefCell;
 use std::collections::HashMap;
+mod visitor;
 mod water;
+use visitor::{face_visitor, VisitorInspection};
 use water::Water;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -820,6 +822,17 @@ impl Animal {
     fn grown(&self) -> bool {
         self.nutrition >= 36
     }
+    fn can_play(&self) -> bool {
+        self.alive()
+            && self.grown()
+            && self.activity == 0
+            && self.group.is_none()
+            && !self.exiting
+            && self.slot.is_none()
+            && self.energy > 30.
+            && self.food > 40.
+            && self.p.y > 3.
+    }
     fn age_speed(&self) -> f32 {
         if self.age < 20. {
             (0.65 + self.age / 20. * 0.55) as f32
@@ -964,6 +977,7 @@ struct World {
     rest_style: u8,
     wind: f32,
     intruder: bool,
+    visitor: Option<VisitorInspection>,
     animals: Vec<Animal>,
     next_id: u32,
     flowers: Vec<Flower>,
@@ -1009,6 +1023,7 @@ impl World {
             rest_style: 0,
             wind: 3.,
             intruder: false,
+            visitor: None,
             animals: vec![Animal::new(1, 0, V::new(5.8, 4.5, 0.), true, seed)],
             next_id: 2,
             flowers: vec![],
@@ -1036,7 +1051,7 @@ impl World {
             passes: 0,
             error: 0,
             input: vec![],
-            out: (0..13).map(|_| vec![]).collect(),
+            out: (0..14).map(|_| vec![]).collect(),
         }
     }
     fn configure(&mut self, kind: u32, count: usize, stride: usize) {
@@ -1403,6 +1418,8 @@ impl World {
                     );
                     let mut animal = Animal::new(i as u32 + 1, i, p, true, self.seed);
                     if kind == 105 {
+                        animal.energy = 67. + 26. * hash(animal.id as f32, 37.) as f64;
+                        animal.food = 55. + 20. * hash(animal.id as f32, 83.) as f64;
                         let area = FlightArea::from_habitat(&self.buildings, &self.water);
                         for _ in 0..32 {
                             animal.p = area.target(&mut animal);
@@ -1659,10 +1676,19 @@ impl World {
             self.games.clear();
             return;
         }
+        let is_inspecting = |id| {
+            self.visitor
+                .as_ref()
+                .is_some_and(|visit| visit.includes(id))
+        };
+        const SOCIAL_RANGE: f32 = 6.;
         self.animal_cells.clear();
         for (i, c) in self.animals.iter().enumerate() {
-            if c.alive() && c.grown() && c.p.y > 3. {
-                self.animal_cells.entry(c.p.cell(4.)).or_default().push(i);
+            if c.can_play() && !is_inspecting(c.id) {
+                self.animal_cells
+                    .entry(c.p.cell(SOCIAL_RANGE))
+                    .or_default()
+                    .push(i);
             }
         }
         let mut events: Vec<(usize, u8, u8, u32)> = vec![];
@@ -1773,6 +1799,10 @@ impl World {
                         .buildings
                         .iter()
                         .any(|b| !b.contains(c.p) && b.intersects(c.p, proposed))
+                        && !self
+                            .visitor
+                            .as_ref()
+                            .is_some_and(|visitor| visitor.blocks_flight(c.p, proposed, c.size()))
                     {
                         c.p = proposed;
                     }
@@ -1785,25 +1815,15 @@ impl World {
         for i in 0..self.animals.len() {
             let c = &mut self.animals[i];
             c.social_wait -= dt;
-            if !c.alive()
-                || !c.grown()
-                || c.activity != 0
-                || c.group.is_some()
-                || c.exiting
-                || c.slot.is_some()
-                || c.energy <= 30.
-                || c.food <= 40.
-                || c.p.y <= 3.
-                || c.social_wait > 0.
-            {
+            if !c.can_play() || c.social_wait > 0. || is_inspecting(c.id) {
                 continue;
             }
             c.social_wait = 2. + random(&mut c.seed) * 3.;
             let p = c.p;
             let actor_id = c.id;
-            nearby(&self.animal_cells, p, 4., &mut self.near);
+            nearby(&self.animal_cells, p, SOCIAL_RANGE, &mut self.near);
             let mut closest = None;
-            let mut distance = 16.;
+            let mut distance = SOCIAL_RANGE * SOCIAL_RANGE;
             let offset = if self.near.is_empty() {
                 0
             } else {
@@ -1811,32 +1831,24 @@ impl World {
             };
             for k in 0..self.near.len().min(48) {
                 let j = self.near[(k + offset) % self.near.len()];
-                if i == j {
+                if i == j || !self.animals[j].can_play() {
                     continue;
                 }
                 let d = self.animals[j].p.sub(p).len2();
-                if d < distance {
+                if d < distance
+                    && !self
+                        .buildings
+                        .iter()
+                        .any(|b| b.intersects(p, self.animals[j].p))
+                {
                     distance = d;
                     closest = Some(j);
                 }
             }
             if let Some(j) = closest {
-                if self
-                    .buildings
-                    .iter()
-                    .any(|b| b.intersects(p, self.animals[j].p))
-                {
-                    continue;
-                }
                 self.invitations += 1;
                 let peer_id = self.animals[j].id;
-                let busy = self.animals[j].group.is_some()
-                    || self.animals[j].exiting
-                    || self.animals[j].slot.is_some()
-                    || self.animals[j].activity != 0
-                    || self.animals[j].energy <= 30.
-                    || self.animals[j].food <= 40.;
-                let willing = !busy && random(&mut self.seed) < self.animals[j].sociability;
+                let willing = random(&mut self.seed) < self.animals[j].sociability;
                 self.animals[j].social_wait = self.animals[j].social_wait.max(6.);
                 if willing {
                     let gi = self.games.len();
@@ -1851,16 +1863,8 @@ impl World {
                             continue;
                         }
                         let peer = &self.animals[k];
-                        if !peer.alive()
-                            || !peer.grown()
-                            || peer.group.is_some()
-                            || peer.exiting
-                            || peer.slot.is_some()
-                            || peer.activity != 0
-                            || peer.energy <= 30.
-                            || peer.food <= 40.
-                            || peer.p.y <= 3.
-                            || peer.p.sub(p).len2() > 16.
+                        if !peer.can_play()
+                            || peer.p.sub(p).len2() > SOCIAL_RANGE * SOCIAL_RANGE
                             || self.buildings.iter().any(|b| b.intersects(p, peer.p))
                         {
                             continue;
@@ -2013,6 +2017,9 @@ impl World {
     }
     fn move_animals(&mut self, dt: f64, population: usize) {
         let flight = FlightArea::from_habitat(&self.buildings, &self.water);
+        if let Some(visitor) = &mut self.visitor {
+            visitor.select(&self.animals, &self.buildings, &flight, dt as f32);
+        }
         let d = dt as f32;
         let t = self.time as f32;
         // All juvenile avoidance reads one immutable step snapshot. Updating one
@@ -2187,7 +2194,11 @@ impl World {
                 }
                 continue;
             }
-            if !c.grown() {
+            let inspection = self
+                .visitor
+                .as_mut()
+                .and_then(|visitor| visitor.step(c, &self.buildings, d));
+            if inspection.is_none() && !c.grown() {
                 let station = self.water.nearest_station(c.p);
                 let phase = hash(c.id as f32, 43.) * std::f32::consts::TAU;
                 if c.timer <= 0.
@@ -2308,7 +2319,7 @@ impl World {
                 c.p = c.p.add(c.v.mul(d));
                 c.p = self.water.confine(c.p);
                 c.p.y = c.p.y.clamp(-3.55, -0.4);
-            } else if c.group.is_none() {
+            } else if inspection.is_none() && c.group.is_none() {
                 if c.activity == 3 {
                     c.target = V::new(0., 3., 0.);
                     c.p = c.p.lerp(c.target, 1. - (-d * 4.).exp());
@@ -2629,11 +2640,24 @@ impl World {
                     }
                 }
             }
-            if c.p.y > 2.4
+            let creature_size = c.size();
+            let blocks_visitor = |position| {
+                self.visitor
+                    .as_ref()
+                    .is_some_and(|visitor| visitor.blocks_flight(old, position, creature_size))
+            };
+            let checks_buildings = c.p.y > 2.4
                 && (c.activity <= 1 || c.activity == 2 && c.route == 0 && !c.perched)
-                && !c.exiting
-                && self.buildings.iter().any(|b| b.blocks_flight(old, c.p))
-            {
+                && !c.exiting;
+            let blocked = |position| {
+                blocks_visitor(position)
+                    || (checks_buildings
+                        && self
+                            .buildings
+                            .iter()
+                            .any(|b| b.blocks_flight(old, position)))
+            };
+            if blocked(c.p) {
                 // Sweep full diagonal alternatives, including tangent motion along a facade.
                 // Every candidate is checked against every solid before committing the step.
                 let step = c.p.sub(old);
@@ -2656,11 +2680,7 @@ impl World {
                         )
                         .limit(length);
                         let candidate = old.add(movement);
-                        if !self
-                            .buildings
-                            .iter()
-                            .any(|b| b.blocks_flight(old, candidate))
-                        {
+                        if !blocked(candidate) {
                             let score =
                                 movement.x * step.x + movement.y * step.y + movement.z * step.z;
                             if score > best {
@@ -2684,10 +2704,14 @@ impl World {
                     self.water.portals[c.portal.min(self.water.portals.len() - 1)].station;
                 self.water.exits[station] += 1;
             }
-            let velocity = c.p.sub(old);
-            if velocity.len2() > 0.000001 {
-                c.yaw = velocity.x.atan2(velocity.z) + std::f32::consts::PI;
-                c.pitch = (velocity.y / velocity.len()).clamp(-1., 1.).asin();
+            if let Some(center) = inspection {
+                face_visitor(c, center);
+            } else {
+                let velocity = c.p.sub(old);
+                if velocity.len2() > 0.000001 {
+                    c.yaw = velocity.x.atan2(velocity.z) + std::f32::consts::PI;
+                    c.pitch = (velocity.y / velocity.len()).clamp(-1., 1.).asin();
+                }
             }
             let mut danger = self.intruder && c.id == 1;
             nearby(&self.flower_cells, c.p, 4., &mut self.near);
@@ -2873,6 +2897,9 @@ impl World {
         for p in &self.route_probe {
             p.put(&mut self.out[12]);
         }
+        if let Some(visitor) = &self.visitor {
+            visitor.write_snapshot(&mut self.out[13]);
+        }
         for (i, station) in self.water.stations.iter().enumerate() {
             let available = self
                 .foods
@@ -3052,6 +3079,18 @@ pub extern "C" fn ecology_step(seconds: f64) {
 #[no_mangle]
 pub extern "C" fn ecology_command(kind: u32, a: f32, b: f32) {
     WORLD.with(|w| w.borrow_mut().command(kind, a, b));
+}
+#[no_mangle]
+pub extern "C" fn ecology_set_visitor(x: f32, y: f32, z: f32, radius: f32) {
+    WORLD.with(|w| {
+        let mut world = w.borrow_mut();
+        let count = if radius > 0. {
+            1 + ((random(&mut world.seed) * 5.) as usize).min(4)
+        } else {
+            1
+        };
+        world.visitor = VisitorInspection::new(V::new(x, y, z), radius, count);
+    });
 }
 #[no_mangle]
 pub extern "C" fn ecology_snapshot() {

@@ -1,4 +1,4 @@
-export const STRIDES = [32, 8, 5, 5, 8, 7, 5, 1, 5, 1, 4, 9, 3];
+export const STRIDES = [32, 8, 5, 5, 8, 7, 5, 1, 5, 1, 4, 9, 3, 3];
 export class RustCore {
   static async load(source = new URL('./wasm/ecology.wasm', import.meta.url)) {
     const bytes =
@@ -27,6 +27,9 @@ export class RustCore {
   }
   command(kind, a = 0, b = 0) {
     this.exports.ecology_command(kind, a, b);
+  }
+  setVisitor(position, radius) {
+    this.exports.ecology_set_visitor(position.x, position.y, position.z, radius);
   }
   step(dt) {
     this.exports.ecology_step(dt);

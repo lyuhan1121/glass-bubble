@@ -323,6 +323,8 @@ export class RustCrowdView {
         node.scale.multiplyScalar(amount);
       }
     };
+    const earSwing = 0.1 * Math.sin(time);
+    for (const { mesh, side } of m.ears) mesh.parent.rotation.z = side * earSwing;
     develop([...m.eyes, ...m.ears.map(ear => ear.mesh)], growth.head);
     develop(m.tendrils, growth.tail);
     develop(m.wings, growth.fin);

@@ -57,6 +57,9 @@ self.onmessage = async ({ data }) => {
     } else if (data.type === 'command') {
       core.command(data.kind, data.a, data.b);
       publish(data.requestId);
+    } else if (data.type === 'visitor') {
+      core.setVisitor(data.position, data.radius);
+      publish(data.requestId);
     } else if (data.type === 'advance') {
       const start = performance.now();
       core.step(data.dt);

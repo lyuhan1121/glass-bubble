@@ -13,6 +13,8 @@ import { RustEnvironmentView } from './rust-environment-view.js';
 import { installWaterNetworkUI } from './water-network-ui.js';
 import { ActorPresentation } from './actor-presentation.js';
 import { mountEmotionShowcase } from './emotion-showcase.js';
+import { CreatureSound } from './creature-sound.js';
+import { CityVisitors } from './city-visitors.js';
 const $ = (id) => document.getElementById(id),
   text = (id, value) => {
     const node = $(id);
@@ -39,7 +41,23 @@ window.addEventListener('error', (e) => fail(new Error(e.message)));
 text('state', '正在準備生態環境…');
 text('emotionTitle', '情緒觀察');
 text('emotionListTitle', '每隻璃泡獸的紀錄');
-mountEmotionShowcase($('emotionPanel'));
+const creatureSound = new CreatureSound();
+mountEmotionShowcase($('emotionPanel'), { onInflate: () => creatureSound.previewInflation() });
+$('soundToggle').onclick = async () => {
+  const toggle = $('soundToggle');
+  toggle.disabled = true;
+  try {
+    if (creatureSound.enabled) creatureSound.mute();
+    else await creatureSound.enable();
+    text('soundStatus', creatureSound.enabled ? '' : '音效已關閉');
+  } catch {
+    text('soundStatus', '瀏覽器無法啟用音效');
+  } finally {
+    toggle.setAttribute('aria-pressed', String(creatureSound.enabled));
+    toggle.disabled = false;
+  }
+};
+$('soundVolume').oninput = (event) => creatureSound.setVolume(Number(event.target.value) / 100);
 const startPopulation300 = document.createElement('button');
 startPopulation300.id = 'startPopulation300';
 startPopulation300.type = 'button';
@@ -91,6 +109,56 @@ const configuration = rustConfiguration(ecology, city),
   crowd = new RustCrowdView(scene),
   lights = new PooledCreatureLights(scene);
 const presentation = new ActorPresentation();
+let mistNoticeUntil = 0;
+const visitors = new CityVisitors(city.group, city.buildingBounds, {
+  minimumHeight: ecology.flowers.reduce(
+    (height, flower) => Math.max(height, flower.pos.y + 0.65 * (flower.size ?? 1) + 1.15),
+    5,
+  ),
+  onTarget: (position, radius = 0) =>
+    safe(client.setVisitor(position ?? { x: 0, y: 0, z: 0 }, radius)),
+  onProgress: (visit, phase) => {
+    const stages = [
+      '',
+      '等待璃泡獸靠近',
+      '璃泡獸正轉向靠近',
+      '璃泡獸正在繞行審視',
+      '已完成環繞探測',
+    ];
+    text(
+      'visitorStatus',
+      `${visit.entry.name} · ${visit.mood.name} · 體型 ${visit.scale.toFixed(1)}× · ${stages[phase]}`,
+    );
+  },
+  onMist: (position, visit) => {
+    if (!city.group.visible || document.hidden) return;
+    mistNoticeUntil = performance.now() + 4200;
+    text('mistNotice', `璃泡獸正繞行審視${visit.entry.name}，並吐霧探測`);
+    creatureSound.playNearby('mist', position, camera.position);
+  },
+  onChange: (visit) => {
+    mistNoticeUntil = 0;
+    text('intruder', visit ? '送走外來種' : '外來種接近');
+    $('intruder').setAttribute('aria-pressed', String(Boolean(visit)));
+    $('watchVisitor').disabled = !visit;
+    text(
+      'visitorStatus',
+      visit
+        ? `來訪中 · ${visit.entry.name} · ${visit.mood.name} · 體型 ${visit.scale.toFixed(1)}×`
+        : '目前沒有外來種來訪',
+    );
+  },
+});
+$('watchVisitor').onclick = () => {
+  if (!visitors.current) return;
+  setView('visitor');
+  controls.target.copy(visitors.current.model.position);
+  const offset = new T.Vector3(4, 3, 7).multiplyScalar(
+    Math.max(1, visitors.current.orbitRadius / 3.5),
+  );
+  camera.position.copy(controls.target).add(offset);
+  visitors.requestMist();
+};
 let current = null,
   paused = false,
   speed = 1,
@@ -99,7 +167,6 @@ let current = null,
   ageRange = null,
   follow = true,
   glow = false,
-  intruder = false,
   frameTime = 16,
   lastFrame = performance.now(),
   lastUI = -1000,
@@ -125,6 +192,7 @@ const client = new RustClient(configuration.configuration, {
   onSnapshot: (s) => {
     current = s.arrays;
     presentation.push(s.arrays);
+    creatureSound.update(current, camera.position, !paused && !document.hidden);
   },
   onError: fail,
 });
@@ -504,6 +572,15 @@ function frame(now) {
   const time = interpolate(now);
   usePalette();
   updateCamera(renderActors);
+  if (!paused && !document.hidden)
+    visitors.update(time, renderActors, controls.target, current[13]);
+  $('mistNotice').hidden = !city.group.visible || now >= mistNoticeUntil;
+  creatureSound.updateMotion(
+    renderActors,
+    time,
+    camera.position,
+    !paused && !document.hidden && city.group.visible,
+  );
   ecology.meadow.setDetail(camera);
   if (city.group.visible) {
     const sky = SEASON_PALETTE[SEASONS[current[7][2]]].sky;
@@ -547,14 +624,12 @@ try {
   await client.ready;
   startPopulation300.disabled = false;
   startPopulation300.onclick = async () => {
+    creatureSound.reset();
     startPopulation300.disabled = true;
     try {
       await client.pause(true);
       stopAgeWatch();
       selected = 1;
-      intruder = false;
-      text('intruder', '外來種接近');
-      $('intruder').setAttribute('aria-pressed', 'false');
       await client.command(0);
       await client.command(105, 300);
       await client.command(9, Number($('wind').value));
@@ -575,6 +650,7 @@ try {
   };
   $('pause').onclick = () => {
     paused = !paused;
+    creatureSound.reset();
     text('pause', paused ? '繼續' : '暫停');
     safe(client.pause(paused));
   };
@@ -641,10 +717,12 @@ try {
   };
   $('glowDemo').onchange = () => (glow = $('glowDemo').checked);
   $('intruder').onclick = () => {
-    intruder = !intruder;
-    command(5, intruder ? 1 : 0);
-    text('intruder', intruder ? '外來種離開' : '外來種接近');
-    $('intruder').setAttribute('aria-pressed', String(intruder));
+    const time = visitors.lastTime ?? 0;
+    if (visitors.current) visitors.depart(time);
+    else {
+      visitors.arrive(time, renderActors, controls.target);
+      $('watchVisitor').click();
+    }
   };
   $('reproduce').onclick = async () => {
     const v = $('brood').value;
@@ -700,11 +778,9 @@ try {
     followStatus();
   };
   $('reset').onclick = async () => {
+    creatureSound.reset();
     stopAgeWatch();
     selected = 1;
-    intruder = false;
-    text('intruder', '外來種接近');
-    $('intruder').setAttribute('aria-pressed', 'false');
     await command(0);
     await command(2, $('autoSeasons').checked ? 1 : 0);
     await command(9, Number($('wind').value));
@@ -736,9 +812,10 @@ try {
     camera.updateProjectionMatrix();
     renderer.setSize(viewport.clientWidth, viewport.clientHeight);
   });
-  document.addEventListener('visibilitychange', () =>
-    safe(client.pause(paused || document.hidden)),
-  );
+  document.addEventListener('visibilitychange', () => {
+    creatureSound.reset();
+    safe(client.pause(paused || document.hidden));
+  });
   window.windDiver = {
     backend: 'rust-wasm',
     rust: client,

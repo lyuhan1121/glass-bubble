@@ -57,6 +57,9 @@ export class RustClient {
   command(kind, a = 0, b = 0) {
     return this.request({ type: 'command', kind, a, b });
   }
+  setVisitor(position, radius) {
+    return this.request({ type: 'visitor', position, radius });
+  }
   pause(value) {
     return this.request({ type: 'pause', value });
   }

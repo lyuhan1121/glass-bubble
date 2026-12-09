@@ -1,216 +1,229 @@
 {
-  "runId": "2026-11-19T08-08-24-309Z-retry-rotation-cohort",
+  "runId": "2026-11-26T09-04-40-057Z",
   "results": {
     "build-release": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 199,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/build-release.log"
+      "ms": 324,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/build-release.log"
     },
     "build-debug": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 186,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/build-debug.log"
+      "ms": 4331,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/build-debug.log"
+    },
+    "city-visitors": {
+      "status": "passed",
+      "code": 0,
+      "signal": null,
+      "ms": 22789,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/city-visitors.log"
+    },
+    "creature-sound": {
+      "status": "passed",
+      "code": 0,
+      "signal": null,
+      "ms": 15938,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/creature-sound.log"
     },
     "encounter": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 127869,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/encounter.log"
+      "ms": 133345,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/encounter.log"
     },
     "rotation-cohort": {
       "status": "passed",
       "code": 0,
-      "ms": 61646,
-      "log": "debug/runs/2026-11-19T08-08-24-309Z-retry-rotation-cohort/rotation-cohort.log"
+      "signal": null,
+      "ms": 67689,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/rotation-cohort.log"
     },
     "orientation": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 135,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/orientation.log"
+      "ms": 172,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/orientation.log"
     },
     "render-detail": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 959,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/render-detail.log"
+      "ms": 1366,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/render-detail.log"
     },
     "frame-pacing": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 131,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/frame-pacing.log"
+      "ms": 164,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/frame-pacing.log"
     },
     "altitude-start": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 13513,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/altitude-start.log"
+      "ms": 21389,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/altitude-start.log"
     },
     "habitat-moods": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 19241,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/habitat-moods.log"
+      "ms": 13533,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/habitat-moods.log"
     },
     "emotion-showcase": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 9929,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-showcase.log"
+      "ms": 18159,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/emotion-showcase.log"
     },
     "passages": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 6884,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/passages.log"
+      "ms": 9903,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/passages.log"
     },
     "routing": {
-      "status": "passed",
-      "code": 0,
-      "signal": null,
-      "ms": 406,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/routing.log"
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "ms": 1260678,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/routing.log"
     },
     "flight-safety": {
-      "status": "passed",
-      "code": 0,
-      "signal": null,
-      "ms": 64436,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/flight-safety.log"
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "ms": 1490949,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/flight-safety.log"
     },
     "development": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 6295,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/development.log"
+      "ms": 7164,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/development.log"
     },
     "steering": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 130,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/steering.log"
+      "ms": 158,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/steering.log"
     },
     "emotion-render": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 3644,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/emotion-render.log"
+      "ms": 3092,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/emotion-render.log"
     },
     "continuity": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 26412,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/continuity.log"
+      "ms": 22268,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/continuity.log"
     },
     "presentation": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 72,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/presentation.log"
+      "ms": 93,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/presentation.log"
     },
     "juveniles": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 10899,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/juveniles.log"
+      "ms": 9239,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/juveniles.log"
     },
     "motion": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 24491,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/motion.log"
+      "ms": 16539,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/motion.log"
     },
     "motion-view": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 5518,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/motion-view.log"
+      "ms": 3551,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/motion-view.log"
     },
     "client": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 128,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/client.log"
+      "ms": 68,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/client.log"
     },
     "core": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 3103,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/core.log"
+      "ms": 2499,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/core.log"
     },
     "social": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 1634,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/social.log"
+      "ms": 18852,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/social.log"
     },
     "space": {
-      "status": "passed",
-      "code": 0,
+      "status": "failed",
+      "code": 1,
       "signal": null,
-      "ms": 12332,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/space.log"
+      "ms": 17936,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/space.log"
     },
     "water": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 19138,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/water.log"
+      "ms": 18535,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/water.log"
     },
     "symbols": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 726,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/symbols.log"
+      "ms": 2009,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/symbols.log"
     },
     "stepping": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 2017,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/stepping.log"
+      "ms": 5402,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/stepping.log"
     },
     "browser": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 16699,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/browser.log"
+      "ms": 25982,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/browser.log"
     },
     "tracker": {
       "status": "passed",
       "code": 0,
       "signal": null,
-      "ms": 1304,
-      "log": "debug/runs/2026-11-18T15-37-49-160Z/tracker.log"
+      "ms": 7664,
+      "log": "debug/runs/2026-11-26T09-04-40-057Z/tracker.log"
     }
-  },
-  "reusedFrom": "2026-11-18T15-37-49-160Z",
-  "note": "Only the named check was rerun; original logs retained. Source hashes checked before and after retry."
+  }
 }

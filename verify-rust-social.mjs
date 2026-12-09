@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { RustCore } from './rust-engine.js';
+import * as T from 'three';
+import { createHabitat } from './habitat.js';
+import { createEcology } from './ecology.js';
+import { rustConfiguration } from './rust-configuration.js';
 
 // Exercise the actual WASM social simulation without graphics or synthetic moods.
 const core = await RustCore.load(await readFile(new URL('./wasm/ecology.wasm', import.meta.url)));
@@ -67,3 +71,28 @@ console.log(
     underSixDisabled: true,
   }),
 );
+
+// The city button uses the configured habitat and a spring population start.
+core.init(72);
+const city = createHabitat(new T.Scene(), { railway: true });
+const ecology = createEcology(city.group, {
+  waterNetwork: city.waterNetwork,
+  buildingBounds: city.buildingBounds,
+});
+for (const item of rustConfiguration(ecology, city).configuration)
+  core.configure(item.kind, item.data, item.stride);
+core.ready();
+core.command(105, 300);
+let previousPasses = 0;
+const passesPerWindow = [];
+for (let window = 0; window < 8; window++) {
+  for (let step = 0; step < 600; step++) core.step(0.05);
+  const passes = core.snapshot()[7][13];
+  passesPerWindow.push(passes - previousPasses);
+  previousPasses = passes;
+}
+assert.ok(
+  passesPerWindow.slice(4).every((passes) => passes >= 15),
+  'The 300-adult start still produces repeated games late in the first year',
+);
+console.log(JSON.stringify({ cityStartPassesPer30Seconds: passesPerWindow }));

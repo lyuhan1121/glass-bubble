@@ -9,6 +9,8 @@ export const labels = {
   green: '🟢 已修正且驗證通過',
 };
 export const testFiles = {
+  'city-visitors': 'debug/verify-city-visitors.mjs',
+  'creature-sound': 'debug/verify-creature-sound.mjs',
   encounter: 'debug/verify-encounter.mjs',
   'rotation-cohort': 'debug/verify-rotation-cohort.mjs',
   orientation: 'debug/verify-orientation.mjs',
