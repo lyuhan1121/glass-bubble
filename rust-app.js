@@ -12,7 +12,7 @@ import { RustCrowdView } from './rust-crowd-view.js';
 import { RustEnvironmentView } from './rust-environment-view.js';
 import { installWaterNetworkUI } from './water-network-ui.js';
 import { ActorPresentation } from './actor-presentation.js';
-import { mountEmotionShowcase } from './emotion-showcase.js';
+import { mountEmotionShowcase } from './emotion-showcase.js?v=top-controls';
 import { CreatureSound } from './creature-sound.js';
 import { CityVisitors } from './city-visitors.js';
 const $ = (id) => document.getElementById(id),
@@ -42,7 +42,7 @@ text('state', '正在準備生態環境…');
 text('emotionTitle', '情緒觀察');
 text('emotionListTitle', '每隻璃泡獸的紀錄');
 const creatureSound = new CreatureSound();
-mountEmotionShowcase($('emotionPanel'), { onInflate: () => creatureSound.previewInflation() });
+mountEmotionShowcase($('emotionShowcaseEntry'), { onInflate: () => creatureSound.previewInflation() });
 $('soundToggle').onclick = async () => {
   const toggle = $('soundToggle');
   toggle.disabled = true;

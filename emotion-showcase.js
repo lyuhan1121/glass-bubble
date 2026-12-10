@@ -8,7 +8,7 @@ const moods = [
   { id: 3, label: '哀', title: '悲傷 · 藍光', description: '傷心時漸亮藍光，動作放慢。', color: '#83b7ff' },
 ];
 
-export function mountEmotionShowcase(panel, { onInflate = () => {} } = {}) {
+export function mountEmotionShowcase(container, { onInflate = () => {} } = {}) {
   let inflationPending = false;
   const style = document.createElement('style');
   style.textContent = `
@@ -26,7 +26,7 @@ export function mountEmotionShowcase(panel, { onInflate = () => {} } = {}) {
   document.head.append(style);
   const entry = document.createElement('div');
   entry.innerHTML = '<p class="hint">情緒展示</p>';
-  panel.querySelector('#emotionStatus').before(entry);
+  container.append(entry);
   const dialog = document.createElement('dialog');
   dialog.id = 'emotionShowcaseDialog';
   dialog.setAttribute('aria-labelledby', 'emotionShowcaseTitle');
