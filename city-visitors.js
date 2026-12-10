@@ -174,6 +174,7 @@ export class CityVisitors {
       entry,
       mood,
       scale,
+      radius,
       orbitRadius,
       angle,
       baseHeight: model.position.y,

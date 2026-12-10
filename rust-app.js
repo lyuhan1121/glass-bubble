@@ -594,7 +594,12 @@ function frame(now) {
   } else ecology.meadow.update(time, true);
   environmentView.setDetail(camera);
   city.update(time, camera.position);
-  renderStats = crowd.update(renderActors, camera, time, selected, { glow });
+  const visitor = city.group.visible ? visitors.current : null;
+  renderStats = crowd.update(renderActors, camera, time, selected, {
+    glow,
+    visitor: visitor?.ready ? visitor : null,
+    inspection: current[13],
+  });
   controls.update();
   lights.update(crowd.roots(), camera);
   if (now - lastShadow > 100) {

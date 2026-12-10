@@ -4,6 +4,7 @@ import { enableGPUWater } from './gpu-water.js';
 import { RenderBatch } from './rust-environment-view.js';
 import { enableCrowdWater } from './crowd-water.js';
 import { individualMotion } from './individual-motion.js';
+import { createEyeMotion, eyeHeight, eyeTilt, eyeWidth, prepareEyeTaper, updateEyeMotion } from './eye-expression.js';
 import { juvenileDevelopment } from './juvenile-development.js';
 const MOOD = [0xb9e8f0, 0xffd21c, 0xff2636, 0x297eff, 0xa9d4ed, 0xaff2ad];
 const PALETTE = MOOD.map((c) => new T.Color(c)),
@@ -84,6 +85,7 @@ export class RustCrowdView {
     );
     this.pool = Array.from({ length: details }, () => {
       const model = createCreature();
+      prepareEyeTaper(model.eyes);
       enableGPUWater(model);
       scene.add(model.root);
       model.root.visible = false;
@@ -119,6 +121,12 @@ export class RustCrowdView {
     this.euler = new T.Euler();
     this.idToOffset = new Map();
     this.frameCount = 0;
+    this.eyeMotions = new Map();
+    this.inspectors = new Set();
+    this.eyeTarget = new T.Vector3();
+    this.eyeOrientation = new T.Quaternion();
+    this.neutralEyes = createEyeMotion();
+    this.eyeTime = null;
   }
   part(batch, index, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0, color = null) {
     const d = this.local;
@@ -140,7 +148,49 @@ export class RustCrowdView {
       );
     if (color) batch.mesh.setColorAt(index, color);
   }
-  update(data, camera, time, selected, { glow = false } = {}) {
+  eyeMotion(data, j, dt, visitor) {
+    const id = data[j];
+    let eye = this.eyeMotions.get(id);
+    let curious = 0, alert = 0, x = 0, y = 0;
+    if (data[j + 17] === 0 && data[j + 10] !== 2) {
+      if (data[j + 11] === 2) alert = data[j + 12];
+      if (visitor && this.inspectors.has(id)) {
+        const target = this.eyeTarget.copy(visitor.model.position)
+          .sub(this.position.fromArray(data, j + 1));
+        const clearance = target.length() - visitor.radius;
+        alert = Math.max(alert, 1 - T.MathUtils.smoothstep(clearance, 1.2, 2.1));
+        curious = 1 - alert;
+        this.euler.set(data[j + 5], data[j + 4], 0, 'YXZ');
+        target.applyQuaternion(this.eyeOrientation.setFromEuler(this.euler).invert()).normalize();
+        x = 0.043 * T.MathUtils.clamp(target.x, -1, 1);
+        y = 0.028 * target.y - 0.008 * alert;
+      }
+    }
+    if (!eye && !curious && !alert) return this.neutralEyes;
+    if (!eye) {
+      eye = createEyeMotion();
+      this.eyeMotions.set(id, eye);
+    }
+    updateEyeMotion(eye, dt, x, y, curious, alert);
+    if (!curious && !alert && Math.abs(eye.x) + Math.abs(eye.y) +
+        Math.abs(eye.vx) + Math.abs(eye.vy) + eye.curious + eye.alert < 0.001) {
+      this.eyeMotions.delete(id);
+      return this.neutralEyes;
+    }
+    return eye;
+  }
+  update(data, camera, time, selected, { glow = false, visitor, inspection } = {}) {
+    if (this.eyeTime === null || time < this.eyeTime) this.eyeMotions.clear();
+    const eyeDelta = this.eyeTime === null || time < this.eyeTime ? 1 / 60 : Math.min(0.05, time - this.eyeTime);
+    this.eyeTime = time;
+    this.inspectors.clear();
+    if (visitor && inspection) {
+      for (let index = 0; index < inspection.length; index += 3) {
+        const stage = inspection[index];
+        const id = inspection[index + 1];
+        if (id && stage >= 1 && stage < 4) this.inspectors.add(id);
+      }
+    }
     for (const clock of this.waterClocks) clock.value = time;
     const count = data.length / 32;
     for (const b of [this.body, this.cores]) b.ensure(count);
@@ -169,6 +219,9 @@ export class RustCrowdView {
       if (d < 49 || (data[j] === selected && d < 400))
         candidates.push({ j, d, selected: data[j] === selected });
     }
+    for (const id of this.eyeMotions.keys()) {
+      if (!this.idToOffset.has(id)) this.eyeMotions.delete(id);
+    }
     candidates.sort((a, b) => Number(b.selected) - Number(a.selected) || a.d - b.d);
     const detailed = new Map(candidates.slice(0, this.pool.length).map((c, i) => [data[c.j], i]));
     for (const p of this.pool) {
@@ -187,10 +240,11 @@ export class RustCrowdView {
           ? data[j + 12] * data[j + 18] * (data[j + 13] > 0.02 ? 0 : 1)
           : 0;
       const localTime = time * this.motion.rate + this.motion.phase;
+      const eye = this.eyeMotion(data, j, eyeDelta, visitor);
       if (detail !== undefined) {
         const p = this.pool[detail];
         p.id = id;
-        this.detail(p, data, j, time, glow);
+        this.detail(p, data, j, time, glow, eye);
         if (id === selected) this.selectedModel = p.model;
         continue;
       }
@@ -222,12 +276,15 @@ export class RustCrowdView {
         if (growth.head > 0) this.part(
           this.eyes,
           eyes++,
-          side * 0.103 * ix,
-          0.045 * iy * growth.y,
-          -0.322 * iz * growth.z,
-          0.066 * growth.head,
-          0.079 * growth.head,
+          side * 0.103 * ix + eye.x * growth.head,
+          0.045 * iy * growth.y + eye.y * growth.head,
+          -0.322 * iz * growth.z + Math.abs(eye.x) * 0.30 * growth.head,
+          0.066 * growth.head * eyeWidth(eye),
+          0.079 * growth.head * eyeHeight(eye),
           0.033 * growth.head,
+          0,
+          0,
+          eyeTilt(eye, side),
         );
         if (growth.fin > 0) this.part(
           this.wings,
@@ -290,7 +347,7 @@ export class RustCrowdView {
     this.frameCount++;
     return { population: count, instanced: n, detailed: detailed.size, drawCalls: 6 };
   }
-  detail(pool, data, j, time, glow) {
+  detail(pool, data, j, time, glow, eye = this.neutralEyes) {
     const individual = individualMotion(data[j]);
     time = time * individual.rate + individual.phase;
     const m = pool.model;
@@ -326,6 +383,15 @@ export class RustCrowdView {
     const earSwing = 0.1 * Math.sin(time);
     for (const { mesh, side } of m.ears) mesh.parent.rotation.z = side * earSwing;
     develop([...m.eyes, ...m.ears.map(ear => ear.mesh)], growth.head);
+    m.eyes.forEach((node, index) => {
+      node.position.x += eye.x * growth.head;
+      node.position.y += eye.y * growth.head;
+      node.position.z += Math.abs(eye.x) * 0.30 * growth.head;
+      node.scale.x *= eyeWidth(eye);
+      node.scale.y *= eyeHeight(eye);
+      node.rotation.z = eyeTilt(eye, index === 0 ? -1 : 1);
+      node.children[0].morphTargetInfluences[0] = eye.alert;
+    });
     develop(m.tendrils, growth.tail);
     develop(m.wings, growth.fin);
     for (const node of m.wings) {
